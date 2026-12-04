@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#050d08" />
+  <title>僵顶之战 · 连接草坪</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #050d08; }
+    body {
+      color: #edf3e6;
+      font-family: "Trebuchet MS", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+      background:
+        radial-gradient(ellipse at 72% -10%, rgba(149, 202, 104, 0.12), transparent 40%),
+        radial-gradient(ellipse at 12% 100%, rgba(196, 161, 85, 0.08), transparent 45%),
+        linear-gradient(160deg, #08130c, #0a1b10 58%, #040b06);
+      user-select: none;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: .28;
+      background: repeating-linear-gradient(112deg, rgba(255,255,255,.025) 0 1px, transparent 1px 7px);
+      mix-blend-mode: soft-light;
+    }
+    .safe {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      padding: max(9px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(9px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex: 0 0 42px;
+    }
+    .brand { display: flex; align-items: center; gap: 9px; }
+    .brand-mark {
+      width: 31px; height: 31px; border-radius: 50%;
+      display: grid; place-items: center;
+      background: radial-gradient(circle at 32% 25%, #dbef9f, #6fbb4b 55%, #2e6d31);
+      box-shadow: 0 0 18px rgba(143, 213, 94, .16), inset 0 1px rgba(255,255,255,.28);
+      font-size: 17px;
+    }
+    .brand-copy b { display: block; font-size: 18px; letter-spacing: .08em; line-height: 1.1; }
+    .brand-copy small { display: block; color: #c9ad6e; font-size: 6px; letter-spacing: .22em; margin-top: 1px; }
+    .top-meta { color: #7e9475; font-size: 8px; letter-spacing: .08em; }
+    .top-meta b { color: #b8cfa9; }
+
+    .main {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(210px, .8fr) minmax(360px, 1.2fr);
+      align-items: center;
+      gap: clamp(18px, 4vw, 52px);
+      padding: 4px 0 2px;
+    }
+    .hero { align-self: center; min-width: 0; }
+    .eyebrow {
+      display: flex; align-items: center; gap: 6px;
+      color: #b7d293; font-size: 7px; letter-spacing: .16em; font-weight: 700;
+    }
+    .eyebrow i { width: 5px; height: 5px; border-radius: 50%; background: #b7e068; box-shadow: 0 0 8px #a4dd66; }
+    .logo {
+      margin: 7px 0 4px;
+      font-size: clamp(45px, 9.2vh, 64px);
+      font-weight: 900;
+      line-height: .98;
+      letter-spacing: -.045em;
+      color: #e5f2cf;
+      text-shadow: 0 4px 22px rgba(0,0,0,.55), 0 0 44px rgba(172, 226, 115, .08);
+    }
+    .logo span { color: #a8dd73; }
+    .tagline { color: #d5c28e; font-size: 9px; letter-spacing: .04em; }
+    .hero p { max-width: 300px; margin: 9px 0 0; color: #98ab8c; font-size: 9px; line-height: 1.75; }
+    .feature-row { display: flex; gap: 5px; margin-top: 10px; flex-wrap: wrap; }
+    .feature {
+      padding: 3px 6px; border-radius: 4px;
+      border: 1px solid rgba(208, 230, 183, .1);
+      background: rgba(255,255,255,.02);
+      color: #93a986; font-size: 6.5px;
+    }
+
+    .connect-card {
+      position: relative;
+      min-width: 0;
+      padding: 15px 16px 13px;
+      border-radius: 14px;
+      border: 1px solid rgba(220, 195, 134, .2);
+      background:
+        radial-gradient(ellipse at 80% 0%, rgba(169, 215, 124, .065), transparent 48%),
+        linear-gradient(155deg, rgba(22, 40, 27, .96), rgba(7, 17, 11, .97));
+      box-shadow: 0 24px 64px rgba(0,0,0,.38), inset 0 1px rgba(255,255,255,.045);
+    }
+    .card-kicker { color: #d5b66e; font-size: 6.5px; letter-spacing: .19em; font-weight: 700; }
+    .card-title { margin: 2px 0 3px; font-size: 22px; letter-spacing: .02em; }
+    .card-desc { margin: 0 0 9px; color: #93a687; font-size: 8px; line-height: 1.55; }
+    .error {
+      display: none;
+      margin: 0 0 8px;
+      padding: 5px 7px;
+      border-radius: 5px;
+      border: 1px solid rgba(255, 145, 112, .24);
+      background: rgba(180, 62, 34, .08);
+      color: #ffc2aa;
+      font-size: 8px;
+      line-height: 1.45;
+    }
+    .label { display: block; margin: 0 0 4px; color: #a8bc97; font-size: 7.5px; font-weight: 700; letter-spacing: .06em; }
+    .input-row { display: flex; gap: 6px; }
+    .input-wrap { position: relative; flex: 1; min-width: 0; }
+    .input-wrap svg { position: absolute; left: 9px; top: 50%; transform: translateY(-50%); width: 14px; height: 14px; opacity: .55; }
+    input {
+      width: 100%; height: 36px;
+      padding: 0 9px 0 30px;
+      border-radius: 7px;
+      border: 1px solid rgba(209, 233, 181, .15);
+      outline: none;
+      background: rgba(3, 10, 5, .48);
+      color: #eef4e6;
+      font: 600 12px/1 "Trebuchet MS", "Microsoft YaHei", sans-serif;
+      letter-spacing: .02em;
+      user-select: text;
+    }
+    input:focus { border-color: rgba(189, 228, 139, .42); box-shadow: 0 0 0 2px rgba(159, 220, 101, .06); }
+    input::placeholder { color: #647b5d; font-weight: 400; }
+    .btn {
+      height: 36px; padding: 0 14px;
+      border: 1px solid rgba(206, 231, 176, .18);
+      border-radius: 7px;
+      background: rgba(255,255,255,.035);
+      color: #d8e5ce;
+      font: 700 10px/1 "Trebuchet MS", "Microsoft YaHei", sans-serif;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn:active { transform: translateY(1px); background: rgba(255,255,255,.065); }
+    .btn.primary {
+      border-color: rgba(217, 236, 157, .42);
+      background: linear-gradient(180deg, rgba(179, 222, 113, .23), rgba(80, 133, 49, .25));
+      color: #f5fae8;
+      box-shadow: inset 0 1px rgba(255,255,255,.13), 0 0 20px rgba(148, 214, 90, .08);
+    }
+    .btn[disabled] { opacity: .5; }
+    .btn.small { height: 28px; padding: 0 9px; font-size: 8px; }
+    .discover-row { display: flex; align-items: center; justify-content: space-between; gap: 7px; margin-top: 9px; }
+    .discover-row span { color: #899f7e; font-size: 7px; }
+    .servers {
+      display: flex; flex-direction: column; gap: 4px;
+      max-height: 88px; margin-top: 4px; overflow-y: auto;
+      scrollbar-width: none;
+    }
+    .server {
+      display: flex; align-items: center; gap: 7px;
+      min-height: 30px; padding: 4px 7px;
+      border-radius: 6px;
+      border: 1px solid rgba(208, 232, 181, .1);
+      background: rgba(255,255,255,.018);
+      text-align: left; cursor: pointer;
+    }
+    .server:active { background: rgba(255,255,255,.05); }
+    .server-dot { width: 6px; height: 6px; border-radius: 50%; background: #8bd35b; box-shadow: 0 0 8px #8bd35b; flex: 0 0 auto; }
+    .server-copy { flex: 1; min-width: 0; }
+    .server-copy b { display: block; color: #e4eedb; font-size: 9px; }
+    .server-copy small { display: block; color: #819779; font-size: 7px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .server-arrow { color: #c9b072; font-size: 13px; }
+    .empty-servers { color: #708669; font-size: 7.5px; padding: 5px 0; }
+    .tip {
+      display: flex; align-items: flex-start; gap: 5px;
+      margin-top: 8px; color: #71866a; font-size: 6.5px; line-height: 1.5;
+    }
+    .foot { flex: 0 0 17px; display: flex; align-items: center; justify-content: space-between; color: #53694f; font-size: 6px; letter-spacing: .04em; }
+    .foot b { color: #778d6c; font-weight: 500; }
+    .spinner {
+      display: inline-block; width: 10px; height: 10px; margin-right: 4px;
+      border: 1.5px solid rgba(183,224,139,.26); border-top-color: #b7e08b;
+      border-radius: 50%; animation: spin .8s linear infinite; vertical-align: -1px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (max-width: 720px) {
+      .main { grid-template-columns: 1fr; gap: 6px; }
+      .hero p, .feature-row, .top-meta { display: none; }
+      .logo { font-size: 34px; margin: 2px 0; }
+      .tagline { font-size: 7px; }
+      .connect-card { padding: 10px; }
+      .card-title { font-size: 18px; }
+      .safe { padding: 6px 10px; }
+    }
+    @media (max-height: 390px) {
+      .main { padding-top: 0; }
+      .hero p { margin-top: 5px; font-size: 8px; }
+      .connect-card { padding: 10px 13px 9px; }
+      .card-desc { margin-bottom: 6px; }
+      .servers { max-height: 52px; }
+      .tip { margin-top: 5px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="safe">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">🌿</div>
+        <div class="brand-copy"><b>僵顶之战</b><small>LAWN OF LEGENDS</small></div>
+      </div>
+      <div class="top-meta">ANDROID OFFLINE <b id="version">v1.7.0</b> · 发行者 天晓</div>
+    </header>
+
+    <main class="main">
+      <section class="hero">
+        <div class="eyebrow"><i></i> PLANTS · ZOMBIES · AUTO BATTLE</div>
+        <div class="logo">僵顶<span>之战</span></div>
+        <div class="tagline">种下阵容，守住最后一缕阳光。</div>
+        <p>连接同一 Wi-Fi 下的电脑服务器，即可进入完整对局。手机横屏操作，棋盘居中、商店与备战席集中在下方。</p>
+        <div class="feature-row">
+          <span class="feature">8 人自动战斗</span>
+          <span class="feature">加成卡抽取</span>
+          <span class="feature">局域网联机</span>
+        </div>
+      </section>
+
+      <section class="connect-card">
+        <div class="card-kicker">CONNECT TO LAWN</div>
+        <h1 class="card-title">连接草坪服务器</h1>
+        <p class="card-desc">先在电脑上运行「启动游戏.bat」，让手机与电脑连接同一个 Wi-Fi。</p>
+        <div id="error" class="error"></div>
+        <label class="label" for="server">服务器地址</label>
+        <div class="input-row">
+          <div class="input-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9S14.5 18.5 12 21M12 3C9.5 5.5 8.2 8.5 8.2 12S9.5 18.5 12 21"/></svg>
+            <input id="server" inputmode="url" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="192.168.10.124:3000" />
+          </div>
+          <button class="btn primary" id="connect">进入游戏</button>
+        </div>
+
+        <div class="discover-row">
+          <span id="discover-status">正在扫描同一 Wi-Fi 下的服务器…</span>
+          <button class="btn small" id="discover">重新扫描</button>
+        </div>
+        <div id="servers" class="servers"><div class="empty-servers">等待发现草坪…</div></div>
+        <div class="tip">✦ 默认端口 3000，也可以直接输入 IP。若无法发现，请检查电脑防火墙是否允许 3000/TCP 和 47821/UDP。</div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span>非官方同人作品 · 以《植物大战僵尸》角色为灵感的自走棋</span>
+      <b id="foot-status">LAN CLIENT</b>
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      const $ = (s) => document.querySelector(s);
+      const input = $('#server');
+      const errorBox = $('#error');
+      const serversBox = $('#servers');
+      const statusEl = $('#discover-status');
+      const connectBtn = $('#connect');
+      const discoverBtn = $('#discover');
+      const bridge = window.Android;
+      let servers = [];
+      let connecting = false;
+
+      const params = new URLSearchParams(location.search);
+      if (params.get('error')) {
+        errorBox.textContent = params.get('error');
+        errorBox.style.display = 'block';
+      }
+
+      try {
+        if (bridge && bridge.getVersion) $('#version').textContent = 'v' + bridge.getVersion();
+        const saved = bridge && bridge.getSavedServer ? bridge.getSavedServer() : '';
+        input.value = saved || '192.168.10.124:3000';
+      } catch (_) {
+        input.value = '192.168.10.124:3000';
+      }
+
+      function escapeHtml(value) {
+        return String(value ?? '').replace(/[&<>"']/g, (ch) => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+        }[ch]));
+      }
+
+      function renderServers() {
+        if (!servers.length) {
+          serversBox.innerHTML = '<div class="empty-servers">没有自动发现服务器，请确认电脑已启动游戏。</div>';
+          return;
+        }
+        serversBox.innerHTML = servers.map((server) => `
+          <button class="server" data-url="${escapeHtml(server.url)}">
+            <i class="server-dot"></i>
+            <span class="server-copy">
+              <b>${escapeHtml(server.hostName || server.name || '草坪服务器')}</b>
+              <small>${escapeHtml(server.url)}${server.rooms ? ` · ${server.rooms} 个房间` : ''}</small>
+            </span>
+            <span class="server-arrow">›</span>
+          </button>
+        `).join('');
+        serversBox.querySelectorAll('.server').forEach((button) => {
+          button.addEventListener('click', () => {
+            input.value = button.dataset.url || '';
+            connect();
+          });
+        });
+      }
+
+      function setBusy(value, message) {
+        connecting = value;
+        connectBtn.disabled = value;
+        discoverBtn.disabled = value;
+        connectBtn.innerHTML = value ? '<span class="spinner"></span>连接中' : '进入游戏';
+        if (message) statusEl.textContent = message;
+        $('#foot-status').textContent = value ? 'CONNECTING' : 'LAN CLIENT';
+      }
+
+      function connect() {
+        if (connecting) return;
+        let value = String(input.value || '').trim();
+        if (!value) {
+          errorBox.textContent = '请输入服务器地址，例如 192.168.10.124:3000';
+          errorBox.style.display = 'block';
+          input.focus();
+          return;
+        }
+        if (!/^https?:\/\//i.test(value)) value = 'http://' + value;
+        if (!/:\d+(\/|$)/.test(value.replace(/^https?:\/\//i, ''))) {
+          value = value.replace(/\/$/, '') + ':3000';
+        }
+        errorBox.style.display = 'none';
+        setBusy(true, '正在连接 ' + value.replace(/^https?:\/\//i, ''));
+        if (bridge && bridge.connect) {
+          bridge.connect(value);
+        } else {
+          location.href = value;
+        }
+      }
+
+      window.onServers = function onServers(json) {
+        try {
+          const list = JSON.parse(json || '[]');
+          servers = Array.isArray(list) ? list : [];
+          renderServers();
+          statusEl.textContent = servers.length
+            ? `发现 ${servers.length} 个草坪服务器`
+            : '未发现服务器，可手动输入地址';
+          if (servers.length === 1 && !connecting && !input.value) input.value = servers[0].url;
+        } catch (_) {
+          statusEl.textContent = '扫描结果解析失败，请手动输入';
+        }
+      };
+
+      function discover() {
+        if (connecting) return;
+        statusEl.textContent = '正在扫描同一 Wi-Fi 下的服务器…';
+        serversBox.innerHTML = '<div class="empty-servers"><span class="spinner"></span>扫描中…</div>';
+        if (bridge && bridge.discover) bridge.discover();
+        else statusEl.textContent = '浏览器模式请手动输入服务器地址';
+      }
+
+      connectBtn.addEventListener('click', connect);
+      discoverBtn.addEventListener('click', discover);
+      input.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') connect();
+      });
+
+      if (bridge && bridge.discover) setTimeout(discover, 350);
+      else statusEl.textContent = '浏览器预览模式 · 请手动输入服务器地址';
+    })();
+  </script>
+</body>
+</html>

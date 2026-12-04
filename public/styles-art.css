@@ -1,0 +1,926 @@
+/* ==========================================================================
+   僵顶之战 · 暮色草坪 · 鎏金典藏版 (styles-art.css)
+   --------------------------------------------------------------------------
+   纯 CSS 美术精修层，不改任何 JS。
+   布局骨架仍遵 TFT：顶栏阶段/倒计时、左羁绊、中棋盘、右排行、
+   底部「经济 + 备战席 + 商店 + 准备」。
+   美术概念：夜幕草坪上的一局鎏金棋局 ——
+     · 玻璃拟态面板 + 极细黄铜切边
+     · 商店卡 1-5 费使用缎面色带（灰 → 苔绿 → 霜蓝 → 暮紫 → 鎏金）
+     · 顶栏中央时钟作为全场视觉锚点
+     · 排行榜 TFT 式血条
+     · 克制的微动效：入场 stagger、hover 抬升、数值 pop
+   ========================================================================== */
+
+/* ————————————————————————— 0. 设计令牌 ————————————————————————— */
+
+:root {
+  /* 夜幕草坪色板 */
+  --art-night: #060d09;
+  --art-night-deep: #040906;
+  --art-panel: rgba(10, 22, 15, 0.62);
+  --art-panel-solid: #0a160f;
+  --art-brass: rgba(233, 206, 141, 0.32);
+  --art-brass-line: rgba(238, 212, 150, 0.5);
+  --art-brass-soft: rgba(233, 206, 141, 0.14);
+  --art-gold: #f4d78a;
+  --art-gold-hi: #ffe9a8;
+  --art-gold-glow: rgba(244, 215, 138, 0.22);
+  --art-ink: #edf4e3;
+  --art-ink-soft: #9db194;
+  --art-ink-mute: #64796a;
+  /* 费用缎面色（TFT 1-5 费，但更偏古董缎面） */
+  --art-cost-1: #5a6a5e;
+  --art-cost-2: #4c8f57;
+  --art-cost-3: #4a86b8;
+  --art-cost-4: #8f62b8;
+  --art-cost-5: #d4a24a;
+  /* 状态 */
+  --art-hp: #e05353;
+  --art-hp-low: #ff7a6a;
+  --art-ink-soft-rgb: 157, 177, 148;
+}
+
+/* ————————————————————————— 1. 顶栏：中央时钟作为全场锚点 ————————————————————————— */
+
+.game-screen .game-topbar {
+  background:
+    linear-gradient(180deg, rgba(8, 18, 12, 0.88), rgba(6, 13, 9, 0.82)),
+    linear-gradient(90deg, rgba(233, 206, 141, 0.05), transparent 30%, transparent 70%, rgba(233, 206, 141, 0.05));
+  border-bottom: 1px solid rgba(233, 206, 141, 0.22);
+  backdrop-filter: blur(14px) saturate(1.12);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 214, 0.07),
+    0 10px 28px rgba(0, 0, 0, 0.42);
+}
+
+/* 中央时钟：玻璃 + 琥珀光 + 黄铜双线边 */
+.game-screen .match-clock {
+  min-width: 172px;
+  padding: 8px 18px 10px;
+  border: 1px solid rgba(233, 206, 141, 0.38);
+  border-radius: 12px;
+  background:
+    radial-gradient(ellipse 120% 90% at 50% 0%, rgba(244, 215, 138, 0.14), transparent 60%),
+    linear-gradient(180deg, rgba(16, 30, 21, 0.78), rgba(8, 16, 11, 0.9));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 214, 0.1),
+    inset 0 -1px 0 rgba(233, 206, 141, 0.1),
+    0 0 22px rgba(244, 215, 138, 0.12),
+    0 6px 16px rgba(0, 0, 0, 0.35);
+  position: relative;
+}
+
+.game-screen .match-clock::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border: 1px solid rgba(233, 206, 141, 0.1);
+  border-radius: 9px;
+  pointer-events: none;
+}
+
+.game-screen .clock-time {
+  font-size: clamp(30px, 2.6vw, 40px);
+  font-weight: 800;
+  color: var(--art-gold-hi);
+  text-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.4),
+    0 0 30px rgba(244, 215, 138, 0.3);
+  letter-spacing: 0.05em;
+}
+
+.game-screen .clock-live {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #7fe08a;
+  box-shadow: 0 0 8px rgba(127, 224, 138, 0.7);
+  animation: art-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes art-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.82); }
+}
+
+.game-screen .clock-progress {
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+
+.game-screen .clock-progress i {
+  border-radius: 999px;
+  background: linear-gradient(90deg, #8fce5e, #d4e86a);
+  box-shadow: 0 0 12px rgba(180, 232, 106, 0.4);
+  transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.game-screen .is-pve .clock-live {
+  background: #f0a24a;
+  box-shadow: 0 0 8px rgba(240, 162, 74, 0.7);
+}
+
+/* 阶段 pip 更精致：黄铜小方片 */
+.game-screen .stage-pip {
+  border: 1px solid rgba(233, 206, 141, 0.2);
+  background: rgba(8, 16, 11, 0.7);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.game-screen .stage-pip.is-done {
+  border-color: rgba(233, 206, 141, 0.4);
+  background: linear-gradient(180deg, rgba(233, 206, 141, 0.2), rgba(233, 206, 141, 0.08));
+  color: var(--art-gold);
+}
+
+.game-screen .stage-pip.is-now {
+  border-color: var(--art-brass-line);
+  background: linear-gradient(180deg, rgba(244, 215, 138, 0.28), rgba(233, 206, 141, 0.12));
+  color: var(--art-gold-hi);
+  box-shadow: 0 0 10px rgba(244, 215, 138, 0.25);
+}
+
+/* 顶栏按钮：小玻璃铆钉 */
+.game-screen .game-top-actions .icon-button {
+  border: 1px solid rgba(233, 206, 141, 0.22);
+  background: linear-gradient(180deg, rgba(14, 26, 18, 0.85), rgba(8, 16, 11, 0.92));
+  box-shadow: inset 0 1px 0 rgba(255, 244, 214, 0.06);
+  transition: border-color 0.18s var(--ease-silk), transform 0.16s var(--ease-silk), box-shadow 0.18s var(--ease-silk);
+}
+
+.game-screen .game-top-actions .icon-button:hover {
+  border-color: rgba(233, 206, 141, 0.45);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+/* ————————————————————————— 2. 左栏：羁绊面板（夜色玻璃 + 色带） ————————————————————————— */
+
+.game-screen .left-rail .traits-panel,
+.game-screen .left-rail .log-panel,
+.game-screen .left-rail .side-item-rack {
+  border: 1px solid rgba(233, 206, 141, 0.16);
+  border-radius: 12px;
+  background:
+    linear-gradient(180deg, rgba(12, 24, 16, 0.68), rgba(8, 16, 11, 0.74));
+  backdrop-filter: blur(10px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 214, 0.05),
+    0 8px 22px rgba(0, 0, 0, 0.28);
+}
+
+.game-screen .panel-kicker {
+  color: rgba(233, 206, 141, 0.55);
+  letter-spacing: 0.14em;
+}
+
+.game-screen .panel-count {
+  border: 1px solid rgba(233, 206, 141, 0.2);
+  background: rgba(233, 206, 141, 0.08);
+  color: var(--art-gold);
+}
+
+/* 激活羁绊：左侧色带 + 微光 + 斜切角 glyph */
+.game-screen .trait-row {
+  border: 1px solid rgba(233, 206, 141, 0.1);
+  background: linear-gradient(180deg, rgba(14, 26, 18, 0.55), rgba(10, 20, 14, 0.65));
+  border-radius: 10px;
+  transition: border-color 0.18s var(--ease-silk), transform 0.18s var(--ease-silk), box-shadow 0.2s var(--ease-silk);
+}
+
+.game-screen .trait-row:hover {
+  border-color: rgba(233, 206, 141, 0.3);
+  transform: translateX(2px);
+}
+
+.game-screen .trait-row.is-active {
+  border-color: color-mix(in srgb, var(--trait-color) 30%, transparent);
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--trait-color) 10%, transparent), transparent 50%),
+    linear-gradient(180deg, rgba(14, 26, 18, 0.6), rgba(10, 20, 14, 0.7));
+  box-shadow:
+    inset 3px 0 0 color-mix(in srgb, var(--trait-color) 78%, transparent),
+    0 0 14px color-mix(in srgb, var(--trait-color) 10%, transparent);
+}
+
+.game-screen .trait-glyph {
+  border-radius: 8px;
+  clip-path: polygon(8% 0, 100% 0, 92% 100%, 0 100%);
+  border: 1px solid rgba(233, 206, 141, 0.18);
+  background: linear-gradient(135deg, rgba(233, 206, 141, 0.1), rgba(8, 16, 11, 0.6));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.game-screen .trait-row.is-active .trait-glyph {
+  border-color: color-mix(in srgb, var(--trait-color) 42%, transparent);
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--trait-color) 22%, transparent), rgba(8, 16, 11, 0.55));
+  box-shadow: 0 0 10px color-mix(in srgb, var(--trait-color) 20%, transparent);
+}
+
+.game-screen .trait-name-row span {
+  color: rgba(233, 206, 141, 0.7);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ————————————————————————— 3. 右栏：TFT 式排行血条 ————————————————————————— */
+
+.game-screen .right-rail .global-standings {
+  border: 1px solid rgba(233, 206, 141, 0.16);
+  border-radius: 12px;
+  background:
+    linear-gradient(180deg, rgba(12, 24, 16, 0.68), rgba(8, 16, 11, 0.74));
+  backdrop-filter: blur(10px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 214, 0.05),
+    0 8px 22px rgba(0, 0, 0, 0.28);
+}
+
+.game-screen .standing-row {
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.015);
+  transition: background 0.16s var(--ease-silk), border-color 0.16s var(--ease-silk);
+}
+
+.game-screen .standing-row:hover {
+  background: rgba(233, 206, 141, 0.05);
+}
+
+.game-screen .standing-row.is-self {
+  border-color: rgba(233, 206, 141, 0.35);
+  background:
+    linear-gradient(90deg, rgba(233, 206, 141, 0.12), transparent 60%),
+    rgba(14, 26, 18, 0.5);
+  box-shadow: inset 0 1px 0 rgba(255, 244, 214, 0.06);
+}
+
+.game-screen .standing-rank {
+  color: rgba(233, 206, 141, 0.6);
+  font-variant-numeric: tabular-nums;
+}
+
+.game-screen .standing-row.is-self .standing-rank {
+  color: var(--art-gold);
+  text-shadow: 0 0 8px rgba(244, 215, 138, 0.3);
+}
+
+.game-screen .standing-row.is-out {
+  opacity: 0.42;
+  filter: grayscale(0.7);
+}
+
+.game-screen .standing-hp b {
+  font-variant-numeric: tabular-nums;
+  color: var(--art-hp);
+}
+
+.game-screen .roster-summary {
+  border-top: 1px solid rgba(233, 206, 141, 0.12);
+  background: rgba(233, 206, 141, 0.04);
+}
+
+.game-screen .roster-summary b {
+  color: var(--art-gold);
+  text-shadow: 0 0 10px rgba(244, 215, 138, 0.25);
+}
+
+/* ————————————————————————— 4. 棋盘：黄铜相框 + 四角铆钉 ————————————————————————— */
+
+.game-screen .board-frame {
+  border: 1px solid rgba(233, 206, 141, 0.3);
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(10, 20, 14, 0.5), rgba(6, 13, 9, 0.7));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 214, 0.08),
+    0 18px 44px rgba(0, 0, 0, 0.4);
+  position: relative;
+}
+
+/* 四角铆钉（用伪元素做对角两颗，四角由 board-corner 补） */
+.game-screen .board-frame::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border: 1px solid rgba(233, 206, 141, 0.1);
+  border-radius: 10px;
+  pointer-events: none;
+}
+
+.game-screen .board-corner {
+  width: 14px;
+  height: 14px;
+  border: 1px solid rgba(233, 206, 141, 0.5);
+  border-radius: 3px;
+  background: linear-gradient(135deg, rgba(244, 215, 138, 0.28), rgba(233, 206, 141, 0.08));
+  box-shadow: 0 0 8px rgba(244, 215, 138, 0.15);
+}
+
+.game-screen .board-shine {
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 244, 214, 0.05) 50%, transparent 65%);
+}
+
+.game-screen .board-meta {
+  border-bottom: 1px solid rgba(233, 206, 141, 0.1);
+  background: rgba(8, 16, 11, 0.4);
+}
+
+.game-screen .board-count b {
+  color: var(--art-gold);
+  text-shadow: 0 0 8px rgba(244, 215, 138, 0.25);
+}
+
+/* ————————————————————————— 5. 底部 Dock：TFT 经济舱 ————————————————————————— */
+
+.game-screen .bottom-dock {
+  background:
+    linear-gradient(0deg, rgba(6, 13, 9, 0.92), rgba(8, 16, 11, 0.88));
+  border-top: 1px solid rgba(233, 206, 141, 0.22);
+  backdrop-filter: blur(12px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 214, 0.06),
+    0 -10px 30px rgba(0, 0, 0, 0.4);
+}
+
+/* 经济区：金币 + 等级胶囊 */
+.game-screen .sun-bank {
+  border: 1px solid rgba(233, 206, 141, 0.3);
+  border-radius: 10px;
+  background:
+    radial-gradient(ellipse 100% 80% at 30% 0%, rgba(244, 215, 138, 0.14), transparent 55%),
+    linear-gradient(180deg, rgba(16, 30, 21, 0.8), rgba(10, 20, 14, 0.85));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 214, 0.08),
+    0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+.game-screen .sun-bank b {
+  color: var(--art-gold-hi);
+  text-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.35),
+    0 0 20px rgba(244, 215, 138, 0.3);
+}
+
+.game-screen .level-bank {
+  border: 1px solid rgba(233, 206, 141, 0.16);
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(14, 26, 18, 0.7), rgba(10, 20, 14, 0.75));
+}
+
+.game-screen .xp-track {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+
+.game-screen .xp-track i {
+  border-radius: 999px;
+  background: linear-gradient(90deg, #5a9fd4, #8fd4f0);
+  box-shadow: 0 0 10px rgba(143, 212, 240, 0.35);
+  transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.game-screen .xp-track.is-gain i {
+  background: linear-gradient(90deg, #7fe08a, #b8f0c2);
+  box-shadow: 0 0 14px rgba(127, 224, 138, 0.5);
+}
+
+/* 连胜/连败徽章 */
+.game-screen .streak-bank {
+  border: 1px solid rgba(233, 206, 141, 0.14);
+  border-radius: 8px;
+  background: rgba(233, 206, 141, 0.06);
+  color: var(--art-ink-soft);
+}
+
+/* Dock 操作按钮：小玻璃 */
+.game-screen .dock-actions .button.utility {
+  border: 1px solid rgba(233, 206, 141, 0.2);
+  background: linear-gradient(180deg, rgba(14, 26, 18, 0.82), rgba(10, 20, 14, 0.88));
+  box-shadow: inset 0 1px 0 rgba(255, 244, 214, 0.06);
+  transition: border-color 0.16s var(--ease-silk), transform 0.14s var(--ease-silk);
+}
+
+.game-screen .dock-actions .button.utility:hover:not(:disabled) {
+  border-color: rgba(233, 206, 141, 0.4);
+  transform: translateY(-1px);
+}
+
+/* ————————————————————————— 6. 商店：1-5 费缎面色带 ————————————————————————— */
+
+.game-screen .shop-shell {
+  border: 1px solid rgba(233, 206, 141, 0.16);
+  border-radius: 12px;
+  background:
+    linear-gradient(180deg, rgba(12, 24, 16, 0.68), rgba(8, 16, 11, 0.74));
+  backdrop-filter: blur(10px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 214, 0.05),
+    0 8px 22px rgba(0, 0, 0, 0.28);
+}
+
+.game-screen .shop-head {
+  border-bottom: 1px solid rgba(233, 206, 141, 0.1);
+}
+
+.game-screen .shop-odds span {
+  color: rgba(233, 206, 141, 0.55);
+  font-variant-numeric: tabular-nums;
+}
+
+.game-screen .shop-lock-button {
+  border: 1px solid rgba(233, 206, 141, 0.18);
+  background: rgba(233, 206, 141, 0.05);
+  transition: border-color 0.16s var(--ease-silk), background 0.16s var(--ease-silk);
+}
+
+.game-screen .shop-lock-button:hover:not(:disabled) {
+  border-color: rgba(233, 206, 141, 0.4);
+  background: rgba(233, 206, 141, 0.1);
+}
+
+/* 费用色令牌映射 */
+.game-screen .shop-card.rarity-1 { --shop-cost-color: var(--art-cost-1); }
+.game-screen .shop-card.rarity-2 { --shop-cost-color: var(--art-cost-2); }
+.game-screen .shop-card.rarity-3 { --shop-cost-color: var(--art-cost-3); }
+.game-screen .shop-card.rarity-4 { --shop-cost-color: var(--art-cost-4); }
+.game-screen .shop-card.rarity-5 { --shop-cost-color: var(--art-cost-5); }
+
+/* 商店卡本体：缎面光泽 + 底部费用条 + hover 抬升 */
+.game-screen .shop-card {
+  border: 1px solid rgba(233, 206, 141, 0.14);
+  border-radius: 11px;
+  background:
+    linear-gradient(180deg, rgba(14, 26, 18, 0.72), rgba(10, 20, 14, 0.8));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 214, 0.06),
+    0 4px 12px rgba(0, 0, 0, 0.22);
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.18s var(--ease-silk), transform 0.18s var(--ease-silk), box-shadow 0.2s var(--ease-silk);
+}
+
+/* 底部费用条：TFT 经典费用色带 */
+.game-screen .shop-card::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--shop-cost-color, var(--art-cost-1)), transparent);
+  opacity: 0.85;
+  transition: opacity 0.18s var(--ease-silk);
+}
+
+/* 顶角缎面光泽 */
+.game-screen .shop-card-glow {
+  background:
+    linear-gradient(115deg, transparent 30%, color-mix(in srgb, var(--shop-cost-color, var(--art-cost-1)) 18%, transparent) 50%, transparent 70%);
+  opacity: 0.7;
+  transition: opacity 0.2s var(--ease-silk);
+}
+
+.game-screen .shop-card:hover:not(.is-disabled):not(.is-poor) {
+  border-color: color-mix(in srgb, var(--shop-cost-color, var(--art-cost-1)) 50%, transparent);
+  transform: translateY(-3px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 214, 0.08),
+    0 10px 24px rgba(0, 0, 0, 0.32),
+    0 0 16px color-mix(in srgb, var(--shop-cost-color, var(--art-cost-1)) 15%, transparent);
+}
+
+.game-screen .shop-card:hover:not(.is-disabled) .shop-card-glow {
+  opacity: 1;
+}
+
+.game-screen .shop-card:hover:not(.is-disabled)::after {
+  opacity: 1;
+}
+
+.game-screen .shop-cost {
+  border: 1px solid rgba(233, 206, 141, 0.25);
+  background: rgba(8, 16, 11, 0.8);
+  color: var(--art-gold);
+  border-radius: 7px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 已拥有：金边 + 微光 */
+.game-screen .shop-card.is-owned {
+  border-color: rgba(233, 206, 141, 0.4);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 214, 0.08),
+    0 0 14px rgba(244, 215, 138, 0.12);
+}
+
+/* 买不起：降饱和 */
+.game-screen .shop-card.is-poor {
+  filter: grayscale(0.5) brightness(0.8);
+  opacity: 0.72;
+}
+
+.game-screen .shop-info b {
+  color: var(--art-ink);
+}
+
+.game-screen .shop-role {
+  color: var(--art-ink-soft);
+}
+
+/* ————————————————————————— 7. 备战席：黄铜小格 ————————————————————————— */
+
+.game-screen .bench-station {
+  border: 1px solid rgba(233, 206, 141, 0.14);
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(12, 24, 16, 0.6), rgba(8, 16, 11, 0.7));
+}
+
+.game-screen .bench-slot {
+  border: 1px solid rgba(233, 206, 141, 0.12);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.02);
+  transition: border-color 0.16s var(--ease-silk), background 0.16s var(--ease-silk), transform 0.14s var(--ease-silk);
+}
+
+.game-screen .bench-slot.has-unit {
+  border-color: rgba(233, 206, 141, 0.22);
+  background: rgba(14, 26, 18, 0.5);
+}
+
+.game-screen .bench-slot.is-selected {
+  border-color: var(--art-brass-line);
+  background: rgba(233, 206, 141, 0.1);
+  box-shadow: 0 0 12px rgba(244, 215, 138, 0.18);
+  transform: translateY(-2px);
+}
+
+.game-screen .bench-empty {
+  color: rgba(233, 206, 141, 0.25);
+}
+
+/* ————————————————————————— 8. 准备按钮：全场焦点 ————————————————————————— */
+
+.game-screen .dock-ready {
+  border: 1px solid rgba(233, 206, 141, 0.16);
+  border-radius: 12px;
+  background:
+    linear-gradient(180deg, rgba(12, 24, 16, 0.68), rgba(8, 16, 11, 0.74));
+  backdrop-filter: blur(10px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 214, 0.05),
+    0 8px 22px rgba(0, 0, 0, 0.28);
+}
+
+.game-screen .ready-vitals span b {
+  color: var(--art-hp);
+  text-shadow: 0 0 8px rgba(224, 83, 83, 0.3);
+}
+
+.game-screen .ready-vitals span:last-child b {
+  color: var(--art-gold);
+}
+
+.game-screen .ready-button {
+  min-height: 56px;
+  border-radius: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 214, 0.1),
+    0 6px 18px rgba(0, 0, 0, 0.3);
+  transition: transform 0.16s var(--ease-silk), box-shadow 0.2s var(--ease-silk), filter 0.16s var(--ease-silk);
+}
+
+.game-screen .ready-button:not(:disabled):hover {
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 214, 0.14),
+    0 10px 26px rgba(0, 0, 0, 0.35);
+}
+
+.game-screen .ready-button:not(:disabled):active {
+  transform: translateY(0);
+}
+
+/* 已准备：琥珀呼吸 */
+.game-screen .ready-button.ready-on {
+  animation: art-ready-breathe 2.6s ease-in-out infinite;
+}
+
+@keyframes art-ready-breathe {
+  0%, 100% { box-shadow: inset 0 1px 0 rgba(255,244,214,0.1), 0 6px 18px rgba(0,0,0,0.3), 0 0 18px rgba(244,215,138,0.15); }
+  50% { box-shadow: inset 0 1px 0 rgba(255,244,214,0.16), 0 6px 18px rgba(0,0,0,0.3), 0 0 28px rgba(244,215,138,0.3); }
+}
+
+/* ————————————————————————— 9. 入场编排（stagger） ————————————————————————— */
+
+.game-screen .left-rail .traits-panel,
+.game-screen .left-rail .side-item-rack,
+.game-screen .left-rail .log-panel,
+.game-screen .right-rail .global-standings,
+.game-screen .board-shell,
+.game-screen .bottom-dock {
+  animation: art-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.game-screen .left-rail .traits-panel { animation-delay: 0.04s; }
+.game-screen .left-rail .side-item-rack { animation-delay: 0.09s; }
+.game-screen .left-rail .log-panel { animation-delay: 0.14s; }
+.game-screen .right-rail .global-standings { animation-delay: 0.08s; }
+.game-screen .board-shell { animation-delay: 0.12s; }
+.game-screen .bottom-dock { animation-delay: 0.16s; }
+
+@keyframes art-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ————————————————————————— 10. 数值 pop（金币/等级变化） ————————————————————————— */
+
+.game-screen .sun-bank b.value-pop,
+.game-screen .level-bank b.value-pop {
+  animation: art-value-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes art-value-pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.16); color: var(--art-gold-hi); text-shadow: 0 0 24px rgba(244, 215, 138, 0.5); }
+  100% { transform: scale(1); }
+}
+
+/* ————————————————————————— 11. 玻璃收敛（手机 / 减动效） ————————————————————————— */
+
+@media (max-width: 900px) {
+  .game-screen .game-topbar,
+  .game-screen .left-rail .traits-panel,
+  .game-screen .left-rail .log-panel,
+  .game-screen .left-rail .side-item-rack,
+  .game-screen .right-rail .global-standings,
+  .game-screen .shop-shell,
+  .game-screen .dock-ready,
+  .game-screen .bottom-dock {
+    backdrop-filter: none;
+  }
+
+  .game-screen .left-rail .traits-panel,
+  .game-screen .left-rail .side-item-rack,
+  .game-screen .left-rail .log-panel,
+  .game-screen .right-rail .global-standings,
+  .game-screen .board-shell,
+  .game-screen .bottom-dock {
+    animation: none;
+  }
+
+  .game-screen .ready-button {
+    min-height: 46px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-screen .left-rail .traits-panel,
+  .game-screen .left-rail .side-item-rack,
+  .game-screen .left-rail .log-panel,
+  .game-screen .right-rail .global-standings,
+  .game-screen .board-shell,
+  .game-screen .bottom-dock {
+    animation: none;
+  }
+
+  .game-screen .ready-button.ready-on,
+  .game-screen .clock-live {
+    animation: none;
+  }
+
+  .game-screen .shop-card,
+  .game-screen .bench-slot,
+  .game-screen .trait-row {
+    transition: none;
+  }
+}
+
+/* ————————————————————————— 12. 羁绊点亮 ————————————————————————— */
+/* 首次激活 just-activated：行体点燃脉冲 + 激活色扫光 + glyph 光环/扩散环 +
+   名字闪光 + 数字弹跳 + pip 级联点亮；升档 just-tiered：同族更轻更快。
+   由 app.js 检测点亮/升档后按帧注入类名，动画只播一次；
+   快照刷新帧不会重播（元素重建后类名已消失）。 */
+
+.game-screen .trait-glyph {
+  position: relative;
+}
+
+.game-screen .trait-name-row span,
+.game-screen .trait-pips i {
+  display: inline-block;
+}
+
+/* —— 行体：点燃脉冲（末帧精确回落到 is-active 静态样式，避免锁定残影） —— */
+.game-screen .trait-row.just-activated {
+  animation: trait-row-ignite 0.95s var(--ease-silk) both;
+}
+
+@keyframes trait-row-ignite {
+  0% {
+    transform: translateX(-5px);
+    box-shadow:
+      inset 3px 0 0 transparent,
+      0 0 0 color-mix(in srgb, var(--trait-color) 0%, transparent);
+  }
+  26% {
+    transform: translateX(0);
+    box-shadow:
+      inset 3px 0 0 color-mix(in srgb, var(--trait-color) 95%, transparent),
+      0 0 24px color-mix(in srgb, var(--trait-color) 24%, transparent);
+  }
+  100% {
+    transform: none;
+    box-shadow:
+      inset 3px 0 0 color-mix(in srgb, var(--trait-color) 78%, transparent),
+      0 0 14px color-mix(in srgb, var(--trait-color) 10%, transparent);
+  }
+}
+
+.game-screen .trait-row.just-tiered {
+  animation: trait-row-tier 0.62s var(--ease-silk) both;
+}
+
+@keyframes trait-row-tier {
+  0% {
+    box-shadow:
+      inset 3px 0 0 color-mix(in srgb, var(--trait-color) 95%, transparent),
+      0 0 20px color-mix(in srgb, var(--trait-color) 22%, transparent);
+  }
+  100% {
+    box-shadow:
+      inset 3px 0 0 color-mix(in srgb, var(--trait-color) 78%, transparent),
+      0 0 14px color-mix(in srgb, var(--trait-color) 10%, transparent);
+  }
+}
+
+/* —— 激活色扫光：从左掠到右 —— */
+.game-screen .trait-row {
+  position: relative;
+  overflow: hidden;
+}
+
+.game-screen .trait-row.just-activated::after,
+.game-screen .trait-row.just-tiered::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    transparent 18%,
+    color-mix(in srgb, var(--trait-color) 22%, rgba(255, 255, 255, 0.2)) 50%,
+    transparent 82%
+  );
+  transform: translateX(-115%);
+  animation: trait-row-sweep 0.72s 0.1s var(--ease-silk) both;
+}
+
+.game-screen .trait-row.just-tiered::after {
+  animation-duration: 0.55s;
+}
+
+@keyframes trait-row-sweep {
+  to { transform: translateX(115%); }
+}
+
+/* —— glyph：点燃缩放 + 柔光环（::before）+ 扩散环（::after） —— */
+.game-screen .trait-row.just-activated .trait-glyph {
+  animation: trait-glyph-ignite 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes trait-glyph-ignite {
+  0% { transform: scale(0.68) rotate(-8deg); filter: brightness(0.9); }
+  34% { transform: scale(1.24) rotate(2deg); filter: brightness(1.6) drop-shadow(0 0 10px color-mix(in srgb, var(--trait-color) 55%, transparent)); }
+  100% { transform: none; filter: none; }
+}
+
+.game-screen .trait-row.just-tiered .trait-glyph {
+  animation: trait-glyph-ignite 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.game-screen .trait-row.just-activated .trait-glyph::before,
+.game-screen .trait-row.just-tiered .trait-glyph::before {
+  content: '';
+  position: absolute;
+  inset: -9px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--trait-color) 32%, transparent),
+    transparent 70%
+  );
+  animation: trait-glyph-halo 0.9s ease-out both;
+}
+
+.game-screen .trait-row.just-tiered .trait-glyph::before {
+  inset: -7px;
+  animation-duration: 0.6s;
+}
+
+@keyframes trait-glyph-halo {
+  0% { opacity: 0; transform: scale(0.5); }
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.65); }
+}
+
+.game-screen .trait-row.just-activated .trait-glyph::after,
+.game-screen .trait-row.just-tiered .trait-glyph::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 10px;
+  pointer-events: none;
+  border: 2px solid color-mix(in srgb, var(--trait-color) 65%, rgba(255, 255, 255, 0.25));
+  animation: trait-glyph-ring 0.72s 0.05s ease-out both;
+}
+
+.game-screen .trait-row.just-tiered .trait-glyph::after {
+  inset: -3px;
+  animation-duration: 0.55s;
+}
+
+@keyframes trait-glyph-ring {
+  0% { transform: scale(0.72); opacity: 0.95; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+
+/* —— 名字闪光 + 计数弹跳 —— */
+.game-screen .trait-row.just-activated .trait-name-row b,
+.game-screen .trait-row.just-tiered .trait-name-row b {
+  animation: trait-name-glow 1s var(--ease-silk) both;
+}
+
+@keyframes trait-name-glow {
+  0%, 100% { color: inherit; text-shadow: none; }
+  30% {
+    color: color-mix(in srgb, var(--trait-color) 55%, #ffffff);
+    text-shadow: 0 0 12px color-mix(in srgb, var(--trait-color) 55%, transparent);
+  }
+}
+
+.game-screen .trait-row.just-activated .trait-name-row span,
+.game-screen .trait-row.just-tiered .trait-name-row span {
+  animation: trait-count-bump 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes trait-count-bump {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.5); color: var(--trait-color); }
+  100% { transform: none; }
+}
+
+/* —— pip 级联点亮：从左到右依次迸亮 —— */
+.game-screen .trait-row.just-activated .trait-pips i.lit,
+.game-screen .trait-row.just-tiered .trait-pips i.lit {
+  animation: trait-pip-ignite 0.5s var(--ease-glide) both;
+}
+
+.game-screen .trait-row.just-activated .trait-pips i.lit:nth-child(2) { animation-delay: 0.1s; }
+.game-screen .trait-row.just-activated .trait-pips i.lit:nth-child(3) { animation-delay: 0.2s; }
+.game-screen .trait-row.just-activated .trait-pips i.lit:nth-child(4) { animation-delay: 0.3s; }
+.game-screen .trait-row.just-activated .trait-pips i.lit:nth-child(5) { animation-delay: 0.4s; }
+
+.game-screen .trait-row.just-tiered .trait-pips i.lit:nth-child(2) { animation-delay: 0.05s; }
+.game-screen .trait-row.just-tiered .trait-pips i.lit:nth-child(3) { animation-delay: 0.1s; }
+.game-screen .trait-row.just-tiered .trait-pips i.lit:nth-child(4) { animation-delay: 0.15s; }
+.game-screen .trait-row.just-tiered .trait-pips i.lit:nth-child(5) { animation-delay: 0.2s; }
+
+@keyframes trait-pip-ignite {
+  0% { transform: scale(0.4); filter: brightness(0.7); }
+  45% { transform: scale(1.45); filter: brightness(1.85); }
+  100% { transform: none; filter: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-screen .trait-row.just-activated,
+  .game-screen .trait-row.just-tiered,
+  .game-screen .trait-row.just-activated .trait-glyph,
+  .game-screen .trait-row.just-tiered .trait-glyph,
+  .game-screen .trait-row.just-activated .trait-name-row b,
+  .game-screen .trait-row.just-tiered .trait-name-row b,
+  .game-screen .trait-row.just-activated .trait-name-row span,
+  .game-screen .trait-row.just-tiered .trait-name-row span,
+  .game-screen .trait-row.just-activated .trait-pips i.lit,
+  .game-screen .trait-row.just-tiered .trait-pips i.lit {
+    animation: none !important;
+  }
+
+  .game-screen .trait-row.just-activated::after,
+  .game-screen .trait-row.just-tiered::after,
+  .game-screen .trait-row.just-activated .trait-glyph::before,
+  .game-screen .trait-row.just-tiered .trait-glyph::before,
+  .game-screen .trait-row.just-activated .trait-glyph::after,
+  .game-screen .trait-row.just-tiered .trait-glyph::after {
+    animation: none !important;
+    opacity: 0;
+  }
+}

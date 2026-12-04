@@ -1,0 +1,380 @@
+/* ==========================================================================
+   僵顶之战 · 开始界面排布
+   目标：把三个主入口拆成“主模式 + 联机双卡”，故事与教程并排，
+   右侧场景补足层次，让左右两栏在 1366/1440 高度下更平衡。
+   ========================================================================== */
+
+.mode-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  max-width: 570px;
+  margin: 0 0 7px;
+  padding-inline: 2px;
+  color: #c9d9bd;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.mode-heading em {
+  color: #7f9474;
+  font-size: 7px;
+  font-style: normal;
+  letter-spacing: 0.15em;
+}
+
+.title-ribbon-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 9px;
+  max-width: 570px;
+  margin-top: 9px;
+}
+
+.title-ribbon-row .campaign-ribbon,
+.title-ribbon-row .tutorial-ribbon {
+  margin-top: 0;
+  min-width: 0;
+}
+
+@media (min-width: 901px) and (min-height: 681px) {
+  .title-screen .mode-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 9px;
+    max-width: 570px;
+  }
+
+  .title-screen .mode-list .mode-solo {
+    grid-column: 1 / -1;
+    min-height: 88px;
+  }
+
+  /* 故事入口只保留下方带进度的 ribbon，避免重复入口。 */
+  .title-screen .mode-list .mode-campaign {
+    display: none;
+  }
+
+  .title-screen .mode-list .mode-lan,
+  .title-screen .mode-list .mode-ip {
+    min-height: 86px;
+    padding: 9px 12px 9px 8px;
+    gap: 10px;
+    border-radius: 13px;
+  }
+
+  .title-screen .mode-list .mode-lan .mode-icon,
+  .title-screen .mode-list .mode-ip .mode-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+  }
+
+  .title-screen .mode-list .mode-lan .mode-icon .icon,
+  .title-screen .mode-list .mode-ip .mode-icon .icon {
+    width: 22px;
+    height: 22px;
+  }
+
+  .title-screen .mode-list .mode-lan .mode-copy b,
+  .title-screen .mode-list .mode-ip .mode-copy b {
+    font-size: calc(15px * var(--font-scale));
+  }
+
+  .title-screen .mode-list .mode-lan .mode-copy small,
+  .title-screen .mode-list .mode-ip .mode-copy small {
+    max-width: 100%;
+    font-size: calc(9px * var(--font-scale));
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+
+  .title-screen .mode-list .mode-lan .mode-kicker,
+  .title-screen .mode-list .mode-ip .mode-kicker {
+    font-size: calc(6.5px * var(--font-scale));
+    letter-spacing: 0.11em;
+  }
+
+  .title-screen .mode-list .mode-lan .mode-arrow,
+  .title-screen .mode-list .mode-ip .mode-arrow {
+    width: 26px;
+    height: 26px;
+  }
+
+  .title-screen .title-ribbon-row {
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  }
+
+  .title-screen .title-ribbon-row .campaign-ribbon,
+  .title-screen .title-ribbon-row .tutorial-ribbon {
+    min-height: 58px;
+    height: auto;
+    padding: 6px 10px;
+    border-radius: 10px;
+  }
+
+  .title-screen .title-ribbon-row .campaign-ribbon-copy em {
+    display: none;
+  }
+
+  .title-screen .title-ribbon-row .campaign-ribbon-copy b {
+    font-size: calc(12px * var(--font-scale));
+  }
+
+  .title-screen .title-ribbon-row .tutorial-ribbon small {
+    font-size: calc(8px * var(--font-scale));
+    line-height: 1.3;
+  }
+
+  .title-screen .title-ribbon-row .tutorial-ribbon {
+    gap: 6px;
+  }
+
+  .title-screen .title-ribbon-row .campaign-ribbon-progress {
+    font-size: calc(9px * var(--font-scale));
+  }
+
+  .title-screen .title-left {
+    max-width: 610px;
+  }
+
+  .title-screen .title-right {
+    max-width: 700px;
+  }
+
+  .title-screen .diorama {
+    min-height: clamp(440px, 60vh, 650px);
+  }
+
+  .title-screen .title-meta {
+    margin-top: 14px;
+  }
+}
+
+/* 右侧场景：新增暮色光带、树篱、前景草叶与漂浮光点。 */
+.diorama-aurora {
+  position: absolute;
+  z-index: 0;
+  inset: -20% -10% 20% -20%;
+  pointer-events: none;
+  background:
+    linear-gradient(118deg, transparent 34%, rgba(191, 235, 154, 0.07) 46%, transparent 58%),
+    linear-gradient(74deg, transparent 44%, rgba(237, 205, 135, 0.05) 54%, transparent 66%);
+  filter: blur(12px);
+  opacity: 0.85;
+  transform: rotate(-2deg);
+  animation: diorama-aurora-breathe 22s ease-in-out infinite alternate;
+}
+
+.diorama-hedge {
+  position: absolute;
+  z-index: 1;
+  left: -4%;
+  right: -4%;
+  pointer-events: none;
+  background-repeat: repeat-x;
+}
+
+.diorama-hedge.hedge-back {
+  bottom: 26%;
+  height: 24%;
+  opacity: 0.72;
+  filter: blur(1.5px);
+  background:
+    radial-gradient(ellipse 26% 100% at 8% 100%, #0b1e12 0 68%, transparent 69%),
+    radial-gradient(ellipse 22% 88% at 30% 100%, #0d2415 0 70%, transparent 71%),
+    radial-gradient(ellipse 30% 100% at 58% 100%, #0a1d11 0 68%, transparent 69%),
+    radial-gradient(ellipse 24% 82% at 82% 100%, #0d2315 0 70%, transparent 71%),
+    radial-gradient(ellipse 20% 76% at 96% 100%, #091a0e 0 70%, transparent 71%);
+}
+
+.diorama-hedge.hedge-front {
+  bottom: 22%;
+  height: 13%;
+  opacity: 0.9;
+  filter: blur(0.5px);
+  background:
+    radial-gradient(ellipse 30% 100% at 16% 100%, #06120a 0 70%, transparent 71%),
+    radial-gradient(ellipse 26% 88% at 48% 100%, #07150b 0 70%, transparent 71%),
+    radial-gradient(ellipse 32% 100% at 78% 100%, #061209 0 70%, transparent 71%);
+}
+
+.diorama-foreground {
+  position: absolute;
+  z-index: 6;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 11%;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, transparent, rgba(4, 13, 7, 0.72) 72%),
+    repeating-linear-gradient(76deg, transparent 0 9px, rgba(10, 29, 15, 0.7) 9px 11px, transparent 11px 19px);
+  mask-image: linear-gradient(180deg, transparent, #000 40%);
+}
+
+.diorama-motes {
+  position: absolute;
+  z-index: 7;
+  inset: 0;
+  pointer-events: none;
+}
+
+.diorama-motes i {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: #eaffab;
+  box-shadow: 0 0 9px 2px rgba(204, 255, 130, 0.22);
+  opacity: 0.5;
+  animation: diorama-mote 9s ease-in-out infinite;
+}
+
+.diorama-motes i:nth-child(1) { left: 18%; top: 40%; animation-delay: -1s; }
+.diorama-motes i:nth-child(2) { left: 31%; top: 62%; animation-delay: -4s; }
+.diorama-motes i:nth-child(3) { left: 48%; top: 32%; animation-delay: -6s; }
+.diorama-motes i:nth-child(4) { right: 27%; top: 54%; animation-delay: -2s; }
+.diorama-motes i:nth-child(5) { right: 15%; top: 37%; animation-delay: -7s; }
+.diorama-motes i:nth-child(6) { right: 39%; top: 73%; animation-delay: -5s; }
+
+/* 让角色完整站在草坪上，避免底部被场景裁掉。 */
+.diorama .scene-sunflower { bottom: 15%; width: 28%; }
+.diorama .scene-pea { bottom: 20%; width: 22%; }
+.diorama .scene-zombie { bottom: 12%; width: 19%; }
+.diorama .scene-chomper { bottom: 9%; width: 14%; }
+
+@keyframes diorama-aurora-breathe {
+  from { opacity: 0.55; transform: translate3d(-1%, 1%, 0) rotate(-3deg) scale(1); }
+  to { opacity: 0.92; transform: translate3d(1.5%, -1%, 0) rotate(-1deg) scale(1.04); }
+}
+
+@keyframes diorama-mote {
+  0%, 100% { opacity: 0.18; transform: translate3d(0, 0, 0); }
+  45% { opacity: 0.75; transform: translate3d(5px, -8px, 0); }
+  70% { opacity: 0.35; transform: translate3d(-3px, -3px, 0); }
+}
+
+@media (max-width: 900px) {
+  .mode-heading {
+    display: none;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 680px) and (max-width: 1400px) {
+  .title-ribbon-row {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .diorama-aurora,
+  .diorama-motes i {
+    animation: none !important;
+  }
+}
+
+@media (orientation: portrait) and (max-width: 900px) {
+  .title-screen .mode-list .mode-campaign {
+    display: none;
+  }
+
+  .title-ribbon-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* 小屋与场景光源：压暗轮廓但点亮窗户，避免右侧成为一整块黑色。 */
+.diorama-house {
+  filter: brightness(0.82) saturate(0.78);
+}
+
+.house-body span {
+  background: linear-gradient(180deg, rgba(255, 226, 139, 0.58), rgba(238, 173, 79, 0.2));
+  border-color: rgba(255, 222, 139, 0.32);
+  box-shadow:
+    0 0 16px rgba(255, 201, 103, 0.18),
+    inset 0 0 8px rgba(255, 240, 190, 0.12);
+}
+
+.house-chimney::after {
+  content: "";
+  position: absolute;
+  left: 18%;
+  bottom: 100%;
+  width: 20px;
+  height: 42px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 80%, rgba(213, 227, 197, 0.16), transparent 70%);
+  filter: blur(5px);
+  opacity: 0;
+  animation: diorama-smoke 5.2s ease-out infinite;
+}
+
+@keyframes diorama-smoke {
+  0% { opacity: 0; transform: translate3d(0, 4px, 0) scale(0.7); }
+  22% { opacity: 0.55; }
+  100% { opacity: 0; transform: translate3d(-9px, -34px, 0) scale(1.35); }
+}
+
+@media (min-width: 2000px) {
+  .title-screen .title-main {
+    max-width: 1840px;
+  }
+
+  .title-screen .title-left {
+    max-width: 700px;
+  }
+
+  .title-screen .title-right {
+    max-width: 800px;
+  }
+
+  .title-screen .diorama {
+    min-height: clamp(560px, 62vh, 760px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .house-chimney::after {
+    animation: none !important;
+  }
+}
+
+@media (max-width: 900px) and (min-height: 681px) {
+  .title-screen .mode-list .mode-campaign {
+    display: none;
+  }
+}
+
+/* ————————————————————————— 发行者署名 ————————————————————————— */
+
+.title-footer .publisher-line,
+.settings-bottom .publisher-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  font-size: calc(9px * var(--font-scale, 1));
+  letter-spacing: 0.18em;
+  color: #e9cf8f;
+  border: 1px solid rgba(233, 206, 141, 0.32);
+  background: rgba(233, 206, 141, 0.08);
+}
+
+.settings-bottom .publisher-line {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+body[data-ui-theme="day"] .title-footer .publisher-line,
+body[data-ui-theme="day"] .settings-bottom .publisher-line {
+  color: var(--day-accent-deep);
+  border-color: rgba(63, 143, 63, 0.4);
+  background: rgba(63, 143, 63, 0.08);
+}

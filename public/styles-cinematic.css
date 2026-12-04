@@ -1,0 +1,2211 @@
+/* ==========================================================================
+   僵顶之战 · 电影感精修层
+   只使用 transform / opacity 驱动的环境动画；静态层级用黄铜高光、
+   枪灰边缘和轻微暗角强化质感，不改变布局与可读性。
+   ========================================================================== */
+
+:root {
+  --ease-silk: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-glide: cubic-bezier(0.33, 1, 0.68, 1);
+  --cinematic-brass: rgba(232, 204, 140, 0.7);
+  --cinematic-brass-soft: rgba(232, 204, 140, 0.18);
+}
+
+/* ————————————————————————— 环境光与暗角 ————————————————————————— */
+
+.game-screen .game-bg::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: -22%;
+  pointer-events: none;
+  opacity: 0.55;
+  background:
+    linear-gradient(112deg, transparent 31%, rgba(188, 229, 148, 0.035) 42%, transparent 53%),
+    linear-gradient(74deg, transparent 38%, rgba(230, 199, 126, 0.025) 52%, transparent 66%);
+  transform: translate3d(-2%, -1%, 0) rotate(-1.2deg);
+  animation: cinematic-light-drift 28s ease-in-out infinite alternate;
+}
+
+.game-screen .game-bg::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 46%, transparent 42%, rgba(1, 6, 3, 0.22) 100%),
+    linear-gradient(180deg, rgba(1, 5, 3, 0.12), transparent 18%, transparent 82%, rgba(1, 5, 3, 0.24)),
+    repeating-linear-gradient(112deg, rgba(255, 255, 255, 0.016) 0 1px, transparent 1px 6px);
+  opacity: 0.9;
+}
+
+.title-bg::after {
+  content: "";
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 44%, transparent 35%, rgba(1, 5, 3, 0.2) 100%),
+    linear-gradient(180deg, rgba(1, 5, 3, 0.16), transparent 22%, transparent 72%, rgba(1, 5, 3, 0.42));
+}
+
+.battle-screen::after {
+  content: "";
+  position: absolute;
+  z-index: 9;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 50%, transparent 34%, rgba(1, 5, 3, 0.25) 100%),
+    linear-gradient(180deg, rgba(1, 5, 3, 0.2), transparent 18%, transparent 78%, rgba(1, 5, 3, 0.34));
+}
+
+/* ————————————————————————— 黄铜边缘与面板高光 ————————————————————————— */
+
+.game-screen .traits-panel,
+.game-screen .global-standings,
+.game-screen .log-panel,
+.game-screen .wave-panel,
+.game-screen .unit-inspector,
+.shop-shell,
+.bottom-dock,
+.dock-command,
+.dock-ready {
+  box-shadow:
+    inset 0 1px rgba(255, 245, 218, 0.045),
+    inset 0 0 0 1px rgba(214, 232, 189, 0.012),
+    0 16px 38px rgba(0, 0, 0, 0.3);
+}
+
+.game-screen .traits-panel::before,
+.game-screen .global-standings::before,
+.game-screen .log-panel::before,
+.game-screen .wave-panel::before,
+.game-screen .unit-inspector::before,
+.shop-shell::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 10%;
+  right: 10%;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(247, 222, 160, 0.48), transparent);
+  opacity: 0.65;
+}
+
+.shop-shell::before {
+  left: 4%;
+  right: 4%;
+}
+
+.game-screen .panel-heading h3 {
+  color: #f6ecd4;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.28);
+}
+
+.game-screen .panel-kicker {
+  color: #d6b975;
+  opacity: 0.82;
+}
+
+.game-screen .panel-heading::after {
+  content: "";
+  display: block;
+  height: 1px;
+  margin-top: 6px;
+  background: linear-gradient(90deg, rgba(225, 198, 132, 0.24), rgba(225, 198, 132, 0.02) 72%, transparent);
+}
+
+/* 对局排行：第一名的黄铜冠线与自身行的高光 */
+.global-standings .standing-row {
+  transition: background 0.2s var(--ease-silk), border-color 0.2s var(--ease-silk), transform 0.2s var(--ease-silk);
+}
+
+.global-standings .standing-row:nth-child(1) {
+  background:
+    linear-gradient(90deg, rgba(230, 193, 107, 0.11), rgba(230, 193, 107, 0.015));
+  box-shadow: inset 2px 0 rgba(245, 210, 126, 0.7);
+}
+
+.global-standings .standing-row:hover {
+  background: rgba(255, 255, 255, 0.045);
+  transform: translateX(1px);
+}
+
+.global-standings .standing-row.is-self {
+  box-shadow:
+    inset 2px 0 rgba(181, 240, 125, 0.85),
+    inset 0 0 0 1px rgba(174, 231, 124, 0.1),
+    0 0 14px rgba(145, 214, 94, 0.045);
+}
+
+/* ————————————————————————— 标题页：灯光、标题鎏金与入场 ————————————————————————— */
+
+.title-screen {
+  animation: cinematic-screen-in 0.55s var(--ease-silk) both;
+}
+
+.logo-glow {
+  animation: logo-halo-breathe 7s ease-in-out infinite;
+}
+
+.game-logo span {
+  background-size: 180% 100%;
+  animation: logo-foil 13s ease-in-out infinite;
+}
+
+.game-logo span:last-child {
+  background-size: 180% 100%;
+  animation-duration: 10s;
+}
+
+.logo-wrap::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: -8%;
+  right: -4%;
+  bottom: -18%;
+  height: 42%;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 42% 50%, rgba(190, 223, 143, 0.11), transparent 68%);
+  filter: blur(8px);
+}
+
+.title-screen .eyebrow {
+  color: #c7d9b3;
+}
+
+.title-screen .eyebrow::after {
+  content: "";
+  display: inline-block;
+  width: 54px;
+  height: 1px;
+  margin-left: 8px;
+  background: linear-gradient(90deg, rgba(214, 185, 117, 0.55), transparent);
+  vertical-align: middle;
+}
+
+.title-screen .mode-card {
+  animation: mode-card-enter 0.48s var(--ease-silk) backwards;
+}
+
+.title-screen .mode-card:nth-child(1) { animation-delay: 0.04s; }
+.title-screen .mode-card:nth-child(2) { animation-delay: 0.1s; }
+.title-screen .mode-card:nth-child(3) { animation-delay: 0.16s; }
+.title-screen .mode-card:nth-child(4) { animation-delay: 0.22s; }
+
+.title-screen .mode-card::before {
+  width: 2px;
+  opacity: 0.7;
+  box-shadow: 0 0 14px color-mix(in srgb, var(--mode-color, #9be96a) 45%, transparent);
+}
+
+.title-screen .mode-card:hover {
+  border-color: color-mix(in srgb, var(--mode-color, #9be96a) 32%, rgba(225, 199, 134, 0.25));
+  box-shadow:
+    inset 0 1px rgba(255, 255, 255, 0.045),
+    0 14px 28px rgba(0, 0, 0, 0.22);
+}
+
+.title-screen .mode-card:hover .mode-icon {
+  box-shadow:
+    inset 0 1px rgba(255, 255, 255, 0.12),
+    0 0 20px color-mix(in srgb, var(--mode-color, #9be96a) 20%, transparent);
+}
+
+.title-screen .player-chip {
+  box-shadow:
+    inset 0 1px rgba(255, 244, 211, 0.04),
+    0 10px 22px rgba(0, 0, 0, 0.22);
+}
+
+.title-screen .diorama {
+  box-shadow:
+    0 30px 80px rgba(0, 0, 0, 0.46),
+    inset 0 1px rgba(255, 246, 218, 0.05);
+}
+
+.title-screen .diorama::after {
+  content: "";
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 22% 12%, rgba(210, 237, 169, 0.08), transparent 34%),
+    linear-gradient(120deg, transparent 40%, rgba(255, 255, 255, 0.035) 50%, transparent 61%);
+  animation: diorama-shimmer 12s ease-in-out infinite alternate;
+}
+
+/* ————————————————————————— 按钮与卡牌：金属反光、克制悬停 ————————————————————————— */
+
+.button:not(.ready-button) {
+  background-size: 160% 100%;
+  background-position: 0 0;
+  transition:
+    background-position 0.35s var(--ease-silk),
+    border-color 0.2s var(--ease-silk),
+    color 0.2s var(--ease-silk),
+    transform 0.15s var(--ease-silk),
+    box-shadow 0.2s var(--ease-silk);
+}
+
+.button:not(.ready-button):hover:not(:disabled) {
+  background-position: 100% 0;
+  border-color: rgba(235, 208, 144, 0.35);
+  box-shadow:
+    inset 0 1px rgba(255, 255, 255, 0.05),
+    0 4px 16px rgba(0, 0, 0, 0.18);
+}
+
+.icon-button {
+  transition:
+    background 0.2s var(--ease-silk),
+    border-color 0.2s var(--ease-silk),
+    color 0.2s var(--ease-silk),
+    transform 0.15s var(--ease-silk);
+}
+
+.icon-button:hover {
+  border-color: rgba(232, 204, 140, 0.3);
+  background: rgba(232, 204, 140, 0.055);
+}
+
+.dock-actions .button,
+.dock-ready .button {
+  letter-spacing: 0.03em;
+}
+
+.shop-card {
+  background-size: 100% 100%;
+  transition:
+    transform 0.2s var(--ease-silk),
+    border-color 0.2s var(--ease-silk),
+    box-shadow 0.25s var(--ease-silk);
+}
+
+.shop-card:not(.shop-empty):hover {
+  filter: saturate(1.04);
+}
+
+.shop-card .shop-info b {
+  text-shadow:
+    0 1px 5px rgba(0, 0, 0, 0.45),
+    0 0 14px rgba(255, 238, 198, 0.04);
+}
+
+.shop-card .shop-cost {
+  box-shadow:
+    inset 0 1px rgba(255, 255, 255, 0.08),
+    0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+.trait-row.is-active {
+  box-shadow:
+    inset 2px 0 color-mix(in srgb, var(--trait-color, #9eb58e) 65%, transparent),
+    inset 0 1px rgba(255, 255, 255, 0.035);
+}
+
+.trait-row.is-active .trait-glyph {
+  filter: saturate(1.12);
+}
+
+.unit-token {
+  transition:
+    transform 0.17s var(--ease-silk),
+    filter 0.2s var(--ease-silk),
+    box-shadow 0.2s var(--ease-silk);
+}
+
+.unit-token:hover {
+  filter: brightness(1.055);
+}
+
+/* ————————————————————————— 金属棋盘与底栏 ————————————————————————— */
+
+.board-shine {
+  opacity: 0.42;
+  animation: cinematic-board-sheen 11s var(--ease-glide) infinite;
+}
+
+.board-orbit {
+  animation: cinematic-orbit-float 6.5s ease-in-out infinite;
+}
+
+.board-frame {
+  background-size: 100% 100%;
+}
+
+.bottom-dock::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 14%;
+  right: 14%;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(247, 222, 160, 0.44), transparent);
+}
+
+.dock-econ {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.02), transparent),
+    rgba(255, 255, 255, 0.008);
+}
+
+.sun-bank b {
+  text-shadow:
+    0 0 18px rgba(255, 207, 97, 0.12),
+    0 1px 0 rgba(0, 0, 0, 0.3);
+}
+
+.ready-button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 38%, rgba(255, 249, 219, 0.09) 50%, transparent 62%);
+  transform: translateX(-30%);
+  animation: ready-sheen 5.5s var(--ease-glide) infinite;
+}
+
+/* ————————————————————————— 弹窗与提示 ————————————————————————— */
+
+.modal-panel {
+  animation: cinematic-modal-in 0.32s var(--ease-silk) both;
+}
+
+.modal-panel::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 12%;
+  right: 12%;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(247, 222, 160, 0.5), transparent);
+}
+
+.modal-title {
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.3);
+}
+
+.toast {
+  box-shadow:
+    0 12px 30px rgba(0, 0, 0, 0.28),
+    inset 0 1px rgba(255, 255, 255, 0.04);
+}
+
+.toast.success {
+  border-color: rgba(177, 229, 131, 0.24);
+}
+
+/* ————————————————————————— 战斗：电影感过场 ————————————————————————— */
+
+.battle-screen {
+  animation: cinematic-screen-in 0.45s var(--ease-silk) both;
+}
+
+.battle-sky::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.5;
+  background:
+    linear-gradient(112deg, transparent 28%, rgba(172, 225, 150, 0.035) 44%, transparent 58%),
+    radial-gradient(ellipse at 76% 18%, rgba(213, 232, 186, 0.055), transparent 36%);
+  animation: cinematic-light-drift 24s ease-in-out infinite alternate-reverse;
+}
+
+.battle-header {
+  background:
+    linear-gradient(180deg, rgba(7, 18, 12, 0.76), transparent);
+}
+
+.battle-result-card {
+  animation: cinematic-result-in 0.4s var(--ease-silk) both;
+}
+
+.battle-skill-callout {
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.3),
+    0 0 18px color-mix(in srgb, var(--skill-color, #ffe36b) 12%, transparent);
+}
+
+.battle-unit {
+  transition: filter 0.25s var(--ease-silk), opacity 0.25s var(--ease-silk);
+}
+
+.battle-unit-bar {
+  box-shadow: inset 0 1px rgba(0, 0, 0, 0.25);
+}
+
+/* ————————————————————————— 关键帧 ————————————————————————— */
+
+@keyframes cinematic-screen-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes cinematic-light-drift {
+  0% { transform: translate3d(-2.5%, -1%, 0) rotate(-1.2deg) scale(1.02); }
+  100% { transform: translate3d(2.5%, 1.2%, 0) rotate(0.8deg) scale(1.05); }
+}
+
+@keyframes logo-halo-breathe {
+  0%, 100% { opacity: 0.5; transform: scale(0.96); }
+  50% { opacity: 0.78; transform: scale(1.03); }
+}
+
+@keyframes logo-foil {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+@keyframes mode-card-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes diorama-shimmer {
+  from { opacity: 0.35; transform: translate3d(-1.2%, 0, 0); }
+  to { opacity: 0.62; transform: translate3d(1.2%, -0.4%, 0); }
+}
+
+@keyframes cinematic-board-sheen {
+  0%, 72%, 100% { transform: translateX(-65%) rotate(18deg); opacity: 0; }
+  78% { opacity: 0.42; }
+  92% { transform: translateX(65%) rotate(18deg); opacity: 0.18; }
+}
+
+@keyframes cinematic-orbit-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+
+@keyframes ready-sheen {
+  0%, 45% { transform: translateX(-38%); opacity: 0; }
+  52% { opacity: 0.55; }
+  64%, 100% { transform: translateX(38%); opacity: 0; }
+}
+
+@keyframes cinematic-modal-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes cinematic-result-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ————————————————————————— 低性能模式 / 无障碍 ————————————————————————— */
+
+@media (max-height: 680px) and (max-width: 1400px) {
+  .game-screen .game-bg::before,
+  .title-bg::after,
+  .battle-sky::after,
+  .title-screen .diorama::after,
+  .board-shine,
+  .logo-glow,
+  .ready-button::before {
+    animation: none !important;
+  }
+
+  .game-screen .game-bg::before {
+    opacity: 0.28;
+  }
+
+  .game-logo span,
+  .game-logo span:last-child {
+    animation: none !important;
+    background-position: 30% 50%;
+  }
+
+  .title-screen .mode-card {
+    animation-duration: 0.28s;
+  }
+
+  .shop-card,
+  .unit-token,
+  .standing-row,
+  .trait-row {
+    transition-duration: 0.12s !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-screen .game-bg::before,
+  .logo-glow,
+  .game-logo span,
+  .game-logo span:last-child,
+  .title-screen .diorama::after,
+  .board-shine,
+  .board-orbit,
+  .ready-button::before,
+  .battle-sky::after,
+  .title-screen .mode-card,
+  .modal-panel,
+  .battle-result-card,
+  .title-screen {
+    animation: none !important;
+  }
+}
+
+/* ————————————————————————— 界面切换加载动画 ————————————————————————— */
+
+.screen-loader {
+  position: fixed;
+  z-index: 170;
+  top: 62px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 4px 11px 4px 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(230, 203, 139, 0.26);
+  background:
+    linear-gradient(180deg, rgba(22, 38, 26, 0.94), rgba(5, 14, 8, 0.96));
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.34),
+    inset 0 1px rgba(255, 255, 255, 0.055);
+  color: #dbe8d0;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -6px) scale(0.96);
+  transition: opacity 0.18s ease, transform 0.24s var(--ease-silk);
+}
+
+.screen-loader[hidden] {
+  display: none !important;
+}
+
+.screen-loader.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+}
+
+.screen-loader[data-screen="game"] { top: 92px; }
+.screen-loader[data-screen="battle"] { top: 56px; }
+.screen-loader[data-screen="lobby"] { top: 58px; }
+
+.screen-loader-ring {
+  position: relative;
+  display: block;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid rgba(229, 200, 132, 0.24);
+}
+
+.screen-loader-ring::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  border: 1px solid rgba(188, 225, 150, 0.38);
+  border-top-color: #f0cf85;
+  animation: route-loader-spin 0.8s linear infinite;
+}
+
+.screen-loader-ring i {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: #f4d58c;
+  box-shadow: 0 0 5px rgba(244, 213, 140, 0.7);
+  animation: route-loader-dot 1.1s ease-in-out infinite;
+}
+
+.screen-loader-ring i:nth-child(1) { left: 10px; top: 0; }
+.screen-loader-ring i:nth-child(2) { right: 0; bottom: 4px; animation-delay: 0.18s; }
+.screen-loader-ring i:nth-child(3) { left: 1px; bottom: 4px; animation-delay: 0.34s; }
+
+.screen-loader-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.screen-loader-copy b {
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.screen-loader-copy small {
+  color: #8fa47f;
+  font-size: 5.5px;
+  letter-spacing: 0.18em;
+}
+
+@keyframes route-loader-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes route-loader-dot {
+  0%, 100% { opacity: 0.35; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.25); }
+}
+
+/* 加载页增加环形轨道与不确定进度条 */
+.loading-orbit {
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  border: 1px dashed rgba(220, 191, 122, 0.22);
+  animation: loading-orbit-spin 9s linear infinite;
+}
+
+.loading-orbit::before,
+.loading-orbit::after {
+  content: "";
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #e9ca86;
+  box-shadow: 0 0 8px rgba(233, 202, 134, 0.55);
+}
+
+.loading-orbit::before { left: 12%; top: 12%; }
+.loading-orbit::after { right: 9%; bottom: 16%; }
+
+.loading-progress {
+  position: relative;
+  width: min(250px, 68vw);
+  height: 2px;
+  margin-top: 12px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.055);
+}
+
+.loading-progress i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 38%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, transparent, rgba(183, 224, 139, 0.75), rgba(240, 207, 133, 0.85), transparent);
+  animation: loading-progress-sweep 1.35s ease-in-out infinite;
+}
+
+@keyframes loading-orbit-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes loading-progress-sweep {
+  0% { transform: translateX(-120%); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: translateX(320%); opacity: 0; }
+}
+
+@media (max-height: 680px) and (max-width: 1400px) {
+  .screen-loader { top: 50px; min-height: 26px; padding: 2px 8px 2px 4px; gap: 5px; }
+  .screen-loader[data-screen="game"],
+  .screen-loader[data-screen="battle"],
+  .screen-loader[data-screen="lobby"] { top: 48px; }
+  .screen-loader-ring { width: 18px; height: 18px; }
+  .screen-loader-ring i:nth-child(1) { left: 8px; }
+  .screen-loader-copy b { font-size: 7px; }
+  .screen-loader-copy small { display: none; }
+  .loading-orbit { animation: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .screen-loader,
+  .screen-loader.is-visible { transition: none; }
+  .screen-loader-ring::before,
+  .screen-loader-ring i,
+  .loading-orbit,
+  .loading-progress i { animation: none !important; }
+}
+
+/* ————————————————————————— 回合结束胜利方动画 ————————————————————————— */
+
+.battle-victory-banner {
+  position: absolute;
+  z-index: 24;
+  top: clamp(64px, 15vh, 126px);
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 190px;
+  padding: 8px 22px 9px;
+  border-radius: 10px;
+  border: 1px solid rgba(238, 208, 139, 0.38);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(247, 216, 142, 0.13), transparent 62%),
+    linear-gradient(180deg, rgba(21, 36, 24, 0.9), rgba(5, 13, 8, 0.88));
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.38),
+    inset 0 1px rgba(255, 248, 224, 0.09);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -10px) scale(0.96);
+  transition: opacity 0.24s var(--ease-silk), transform 0.3s var(--ease-silk);
+}
+
+.battle-victory-banner.is-show {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+}
+
+.battle-victory-banner span {
+  color: #c3a96d;
+  font-size: 6.5px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+}
+
+.battle-victory-banner b {
+  color: #fff0c9;
+  font-family: var(--display);
+  font-size: 25px;
+  line-height: 1.05;
+  letter-spacing: 0.08em;
+  text-shadow: 0 0 24px rgba(244, 213, 140, 0.2);
+}
+
+.battle-victory-banner em {
+  color: #b7c9aa;
+  font-size: 8px;
+  font-style: normal;
+  letter-spacing: 0.02em;
+}
+
+.battle-victory-banner.is-enemy-win {
+  border-color: rgba(228, 136, 108, 0.34);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(225, 129, 97, 0.11), transparent 62%),
+    linear-gradient(180deg, rgba(39, 26, 22, 0.9), rgba(10, 8, 7, 0.9));
+}
+
+.battle-victory-banner.is-enemy-win b { color: #ffd0b9; }
+.battle-victory-banner.is-draw { border-color: rgba(191, 208, 178, 0.22); }
+.battle-victory-banner.is-draw b { color: #d6e0ce; font-size: 21px; }
+
+.battle-unit.is-victory {
+  z-index: 15 !important;
+}
+
+.battle-unit.is-victory::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 8%;
+  right: 8%;
+  bottom: 7%;
+  height: 58%;
+  border-radius: 50%;
+  border: 1px solid rgba(245, 216, 145, 0.35);
+  background: radial-gradient(ellipse at 50% 80%, rgba(244, 213, 140, 0.16), transparent 70%);
+  box-shadow: 0 0 22px rgba(244, 213, 140, 0.1);
+  animation: battle-victory-aura 1.15s var(--ease-glide) 2 both;
+  animation-delay: var(--victory-delay, 0s);
+  pointer-events: none;
+}
+
+.battle-unit.is-victory .battle-unit-art .unit-art {
+  animation: battle-victory-hop 0.64s var(--ease-silk) 2 both;
+  animation-delay: var(--victory-delay, 0s);
+  transform-origin: 50% 92%;
+}
+
+.battle-unit.is-victory .battle-unit-shadow {
+  animation: battle-victory-shadow 0.64s var(--ease-silk) 2 both;
+  animation-delay: var(--victory-delay, 0s);
+}
+
+.battle-confetti {
+  position: absolute;
+  z-index: 16;
+  width: 4px;
+  height: 8px;
+  border-radius: 1px;
+  background: var(--confetti-color, #f4d58c);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--confetti-color, #f4d58c) 40%, transparent);
+  pointer-events: none;
+  animation: battle-confetti-fall 1.65s var(--ease-glide) forwards;
+  animation-delay: var(--confetti-delay, 0s);
+}
+
+@keyframes battle-victory-hop {
+  0%, 100% { transform: translateY(0) scale(1) rotate(0deg); }
+  22% { transform: translateY(-9%) scale(1.045) rotate(-2deg); }
+  45% { transform: translateY(-2%) scale(0.99) rotate(1.5deg); }
+  68% { transform: translateY(-5%) scale(1.02) rotate(-0.6deg); }
+}
+
+@keyframes battle-victory-shadow {
+  0%, 100% { transform: scaleX(1); opacity: 0.42; }
+  30% { transform: scaleX(0.76); opacity: 0.22; }
+  60% { transform: scaleX(1.05); opacity: 0.46; }
+}
+
+@keyframes battle-victory-aura {
+  0% { opacity: 0; transform: scale(0.82); }
+  35% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.24); }
+}
+
+@keyframes battle-confetti-fall {
+  0% { opacity: 0; transform: translate3d(0, -8px, 0) rotate(var(--confetti-rot, 0deg)); }
+  12% { opacity: 1; }
+  100% { opacity: 0; transform: translate3d(var(--confetti-x, 0px), 190px, 0) rotate(calc(var(--confetti-rot, 0deg) + 260deg)); }
+}
+
+@media (max-height: 680px) and (max-width: 1400px) {
+  .battle-victory-banner {
+    top: 58px;
+    min-width: 150px;
+    padding: 5px 13px 6px;
+  }
+
+  .battle-victory-banner b { font-size: 18px; }
+  .battle-victory-banner em { font-size: 6.5px; }
+  .battle-victory-banner span { font-size: 5.5px; }
+  .battle-confetti { width: 3px; height: 6px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .battle-unit.is-victory .battle-unit-art .unit-art,
+  .battle-unit.is-victory .battle-unit-shadow,
+  .battle-unit.is-victory::after,
+  .battle-confetti {
+    animation: none !important;
+  }
+
+  .battle-victory-banner { transition: none; }
+}
+
+/* ————————————————————————— 普攻动作：近战突进 / 远程后坐 ————————————————————————— */
+
+.battle-unit.is-ranged-fire .battle-unit-art {
+  filter:
+    drop-shadow(0 9px 7px rgba(0, 0, 0, 0.42))
+    drop-shadow(0 0 7px rgba(255, 231, 166, 0.24));
+}
+
+.battle-unit.is-melee-swing .battle-unit-art {
+  filter:
+    drop-shadow(0 9px 7px rgba(0, 0, 0, 0.42))
+    drop-shadow(0 0 9px rgba(255, 204, 126, 0.22));
+}
+
+.battle-muzzle {
+  position: absolute;
+  z-index: 15;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff8d4 0 18%, var(--muzzle-color, #ffe7a6) 34%, transparent 70%);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--muzzle-color, #ffe7a6) 55%, transparent);
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  animation: battle-muzzle-pop 0.22s ease-out forwards;
+}
+
+.battle-muzzle::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 22px;
+  height: 2px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--muzzle-color, #ffe7a6), transparent);
+  transform: translate(-50%, -50%) rotate(-18deg);
+}
+
+.battle-slash.slash-bite {
+  border-top-color: rgba(255, 204, 214, 0.9);
+  filter: drop-shadow(0 0 5px rgba(255, 156, 177, 0.45));
+}
+
+.battle-slash.slash-spike {
+  border-top-color: rgba(232, 236, 179, 0.9);
+}
+
+.battle-slash.slash-magic {
+  border-top-color: rgba(192, 169, 255, 0.9);
+  border-top-width: 2px;
+}
+
+.battle-slash.slash-toss {
+  border-top-color: rgba(255, 177, 104, 0.9);
+  width: 36px;
+  height: 36px;
+}
+
+@keyframes battle-muzzle-pop {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.45); }
+  30% { opacity: 1; transform: translate(-50%, -50%) scale(1.05); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.5); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .battle-muzzle {
+    animation: none !important;
+    opacity: 0.55;
+  }
+}
+
+/* ————————————————————————— 局内庭院背景分层 ————————————————————————— */
+
+.game-screen .game-bg-sky {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse at 74% 4%, rgba(177, 221, 137, 0.13), transparent 33%),
+    radial-gradient(ellipse at 50% 46%, rgba(81, 137, 78, 0.06), transparent 55%),
+    linear-gradient(180deg, #06110e 0%, #0a1a12 44%, #08140c 72%, #040b06 100%);
+}
+
+.game-screen .game-bg-aurora {
+  position: absolute;
+  z-index: 0;
+  top: -32%;
+  left: 34%;
+  width: 78%;
+  height: 92%;
+  pointer-events: none;
+  background:
+    linear-gradient(112deg, transparent 38%, rgba(190, 232, 145, 0.055) 48%, transparent 60%),
+    linear-gradient(76deg, transparent 45%, rgba(233, 201, 133, 0.035) 55%, transparent 68%);
+  filter: blur(18px);
+  opacity: 0.75;
+  transform: rotate(-9deg);
+  animation: game-bg-aurora-drift 28s ease-in-out infinite alternate;
+}
+
+.game-screen .game-bg-moon {
+  position: absolute;
+  z-index: 0;
+  top: 5%;
+  right: 7%;
+  width: clamp(90px, 11vw, 190px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  opacity: 0.38;
+  background: radial-gradient(circle at 36% 34%, #f5ffe0, #c9e6af 58%, #86aa7b 82%, transparent 84%);
+  box-shadow:
+    0 0 70px 24px rgba(206, 239, 172, 0.08),
+    0 0 160px 60px rgba(187, 226, 151, 0.045);
+  filter: blur(0.4px);
+}
+
+.game-screen .game-bg-hedge {
+  position: absolute;
+  z-index: 1;
+  left: -3%;
+  right: -3%;
+  bottom: 0;
+  pointer-events: none;
+  background-repeat: repeat-x;
+}
+
+.game-screen .game-bg-hedge.hedge-back {
+  height: 36%;
+  opacity: 0.72;
+  filter: blur(2px);
+  background:
+    radial-gradient(ellipse 24% 78% at 8% 100%, #091c10 0 68%, transparent 69%),
+    radial-gradient(ellipse 19% 64% at 25% 100%, #0a2113 0 68%, transparent 69%),
+    radial-gradient(ellipse 27% 86% at 45% 100%, #081b0f 0 68%, transparent 69%),
+    radial-gradient(ellipse 21% 70% at 65% 100%, #0a2012 0 68%, transparent 69%),
+    radial-gradient(ellipse 26% 82% at 84% 100%, #07190d 0 68%, transparent 69%),
+    radial-gradient(ellipse 18% 66% at 97% 100%, #0a1f12 0 68%, transparent 69%);
+}
+
+.game-screen .game-bg-hedge.hedge-front {
+  height: 20%;
+  opacity: 0.82;
+  filter: blur(0.6px);
+  background:
+    radial-gradient(ellipse 30% 100% at 12% 100%, #040e07 0 68%, transparent 69%),
+    radial-gradient(ellipse 24% 82% at 36% 100%, #041008 0 68%, transparent 69%),
+    radial-gradient(ellipse 32% 100% at 62% 100%, #030c06 0 68%, transparent 69%),
+    radial-gradient(ellipse 26% 86% at 87% 100%, #040e07 0 68%, transparent 69%);
+}
+
+.game-screen .game-bg-mist {
+  position: absolute;
+  z-index: 2;
+  left: -10%;
+  right: -10%;
+  bottom: 12%;
+  height: 34%;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, transparent 5%, rgba(186, 227, 157, 0.035) 34%, transparent 62%),
+    linear-gradient(270deg, transparent 12%, rgba(224, 205, 147, 0.025) 46%, transparent 72%);
+  filter: blur(24px);
+  animation: game-bg-mist-drift 36s ease-in-out infinite alternate;
+}
+
+.game-screen .game-bg-dust {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  pointer-events: none;
+}
+
+.game-screen .game-bg-dust i {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: #dcf3a3;
+  box-shadow: 0 0 8px 2px rgba(197, 239, 126, 0.16);
+  opacity: 0.28;
+  animation: game-bg-dust-float 15s ease-in-out infinite;
+}
+
+.game-screen .game-bg-dust i:nth-child(1) { left: 9%; top: 40%; animation-delay: -2s; }
+.game-screen .game-bg-dust i:nth-child(2) { left: 22%; top: 71%; animation-delay: -7s; }
+.game-screen .game-bg-dust i:nth-child(3) { left: 38%; top: 28%; animation-delay: -5s; }
+.game-screen .game-bg-dust i:nth-child(4) { left: 57%; top: 62%; animation-delay: -11s; }
+.game-screen .game-bg-dust i:nth-child(5) { right: 31%; top: 36%; animation-delay: -4s; }
+.game-screen .game-bg-dust i:nth-child(6) { right: 18%; top: 74%; animation-delay: -9s; }
+.game-screen .game-bg-dust i:nth-child(7) { right: 8%; top: 44%; animation-delay: -13s; }
+.game-screen .game-bg-dust i:nth-child(8) { left: 48%; top: 84%; animation-delay: -6s; }
+
+.game-screen.is-pve-round .game-bg-sky {
+  background:
+    radial-gradient(ellipse at 74% 4%, rgba(255, 198, 126, 0.095), transparent 34%),
+    radial-gradient(ellipse at 50% 46%, rgba(111, 145, 84, 0.065), transparent 55%),
+    linear-gradient(180deg, #08100b 0%, #11190f 44%, #0a120a 72%, #050a06 100%);
+}
+
+.game-screen.is-pve-round .game-bg-moon {
+  background: radial-gradient(circle at 36% 34%, #fff5d7, #e9c58c 58%, #a77f55 82%, transparent 84%);
+  opacity: 0.32;
+}
+
+@keyframes game-bg-aurora-drift {
+  from { opacity: 0.5; transform: translate3d(-1%, 1%, 0) rotate(-10deg) scale(1); }
+  to { opacity: 0.85; transform: translate3d(1.5%, -1%, 0) rotate(-7deg) scale(1.04); }
+}
+
+@keyframes game-bg-mist-drift {
+  from { opacity: 0.45; transform: translate3d(-2%, 0, 0); }
+  to { opacity: 0.8; transform: translate3d(2%, -1%, 0); }
+}
+
+@keyframes game-bg-dust-float {
+  0%, 100% { opacity: 0.12; transform: translate3d(0, 0, 0); }
+  45% { opacity: 0.55; transform: translate3d(5px, -10px, 0); }
+  70% { opacity: 0.28; transform: translate3d(-4px, -4px, 0); }
+}
+
+@media (max-width: 900px), (orientation: landscape) and (max-height: 680px) and (max-width: 1400px) {
+  .game-screen .game-bg-aurora {
+    display: none;
+  }
+
+  .game-screen .game-bg-moon {
+    opacity: 0.2;
+    width: 92px;
+    right: 4%;
+  }
+
+  .game-screen .game-bg-hedge.hedge-back {
+    opacity: 0.5;
+  }
+
+  .game-screen .game-bg-dust {
+    display: none;
+  }
+
+  .game-screen .game-bg-mist {
+    opacity: 0.55;
+    filter: blur(18px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-screen .game-bg-aurora,
+  .game-screen .game-bg-mist,
+  .game-screen .game-bg-dust i {
+    animation: none !important;
+  }
+}
+
+/* 让顶栏与远征光晕互相透出，增加局内空间层次。 */
+.game-screen .game-topbar {
+  background:
+    linear-gradient(180deg, rgba(15, 31, 22, 0.9), rgba(5, 13, 8, 0.88)) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.game-screen .game-bg-glow {
+  width: 76vw;
+  height: 52vw;
+  background:
+    radial-gradient(ellipse, rgba(127, 190, 100, 0.12), transparent 62%),
+    radial-gradient(ellipse at 50% 70%, rgba(241, 202, 126, 0.05), transparent 58%);
+  filter: blur(26px);
+}
+
+.game-screen.is-pve-round .game-bg-glow {
+  background:
+    radial-gradient(ellipse, rgba(174, 167, 101, 0.12), transparent 62%),
+    radial-gradient(ellipse at 50% 70%, rgba(255, 185, 96, 0.055), transparent 58%);
+}
+
+@media (max-width: 900px), (orientation: landscape) and (max-height: 680px) and (max-width: 1400px) {
+  .game-screen .game-topbar {
+    background:
+      linear-gradient(180deg, rgba(13, 27, 19, 0.96), rgba(4, 11, 7, 0.95)) !important;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .game-screen .game-bg-glow {
+    width: 92vw;
+    height: 62vw;
+  }
+}
+
+/* 两侧庭院植被与暖灯：只在面板间隙露出，增加景深而不干扰信息。 */
+.game-screen .game-bg-vines {
+  z-index: 2;
+  opacity: 1;
+  background:
+    radial-gradient(ellipse 26% 58% at -3% 58%, rgba(13, 48, 27, 0.62), transparent 72%),
+    radial-gradient(ellipse 26% 58% at 103% 58%, rgba(12, 44, 25, 0.58), transparent 72%),
+    radial-gradient(ellipse 18% 30% at 9% 100%, rgba(6, 26, 13, 0.72), transparent 75%),
+    radial-gradient(ellipse 18% 30% at 91% 100%, rgba(5, 23, 12, 0.72), transparent 75%),
+    repeating-linear-gradient(90deg, transparent 0 137px, rgba(152, 198, 113, 0.018) 138px 139px);
+}
+
+.game-screen .game-bg-vines::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle 34px at 20% 71%, rgba(255, 193, 91, 0.13), transparent 72%),
+    radial-gradient(circle 30px at 80% 76%, rgba(255, 205, 113, 0.11), transparent 72%),
+    radial-gradient(circle 50px at 20% 71%, rgba(255, 177, 72, 0.035), transparent 75%),
+    radial-gradient(circle 48px at 80% 76%, rgba(255, 190, 88, 0.03), transparent 75%);
+  filter: blur(2px);
+  animation: game-lantern-breathe 8s ease-in-out infinite alternate;
+}
+
+.game-screen.is-pve-round .game-bg-vines::after {
+  opacity: 1.25;
+}
+
+@keyframes game-lantern-breathe {
+  from { opacity: 0.45; }
+  to { opacity: 0.8; }
+}
+
+@media (max-width: 900px), (orientation: landscape) and (max-height: 680px) and (max-width: 1400px) {
+  .game-screen .game-bg-vines::after {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-screen .game-bg-vines::after {
+    animation: none !important;
+  }
+}
+
+/* 面板间隙里的灯与萤火：把氛围放到实际可见的区域。 */
+.game-screen .game-fireflies i:nth-child(1) { left: 30%; top: 46%; }
+.game-screen .game-fireflies i:nth-child(2) { left: 35%; top: 57%; }
+.game-screen .game-fireflies i:nth-child(3) { left: 66%; top: 42%; }
+.game-screen .game-fireflies i:nth-child(4) { right: 30%; top: 52%; }
+.game-screen .game-fireflies i:nth-child(5) { right: 35%; top: 63%; }
+.game-screen .game-fireflies i:nth-child(6) { left: 68%; top: 35%; }
+
+.game-screen .game-bg-vines::after {
+  background:
+    radial-gradient(circle 42px at 27% 54%, rgba(255, 194, 94, 0.2), transparent 72%),
+    radial-gradient(circle 38px at 73% 59%, rgba(255, 205, 113, 0.16), transparent 72%),
+    radial-gradient(circle 78px at 27% 54%, rgba(255, 177, 72, 0.055), transparent 75%),
+    radial-gradient(circle 70px at 73% 59%, rgba(255, 190, 88, 0.045), transparent 75%);
+}
+
+/* ————————————————————————— 商店持有弈子高亮 ————————————————————————— */
+
+.shop-card.is-owned:not(.is-on-board) {
+  border-color: rgba(159, 225, 112, 0.5) !important;
+  box-shadow:
+    inset 0 0 0 1px rgba(185, 241, 137, 0.12),
+    inset 0 0 22px rgba(129, 206, 81, 0.045),
+    0 0 16px rgba(129, 206, 81, 0.12),
+    0 8px 18px rgba(0, 0, 0, 0.2);
+}
+
+.shop-card.is-owned:not(.is-on-board)::before {
+  border-top-color: rgba(183, 240, 130, 0.88) !important;
+  opacity: 1;
+}
+
+.shop-card.is-owned:not(.is-on-board)::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  top: 19%;
+  bottom: 19%;
+  width: 2px;
+  border-radius: 0 2px 2px 0;
+  background: linear-gradient(180deg, transparent, rgba(198, 247, 147, 0.95) 28%, rgba(235, 209, 137, 0.7) 72%, transparent);
+  box-shadow: 0 0 8px rgba(165, 233, 105, 0.32);
+  pointer-events: none;
+}
+
+.shop-card.is-owned .shop-card-glow {
+  opacity: 0.95;
+  background: radial-gradient(ellipse at 50% 15%, rgba(177, 237, 121, 0.16), transparent 66%);
+}
+
+.shop-card.is-on-board .shop-card-glow {
+  background: radial-gradient(ellipse at 50% 15%, rgba(255, 218, 117, 0.18), transparent 65%);
+}
+
+.shop-card.is-owned:hover:not(.is-on-board):not(:disabled) {
+  border-color: rgba(201, 247, 159, 0.7) !important;
+  box-shadow:
+    inset 0 0 0 1px rgba(196, 246, 151, 0.18),
+    inset 0 0 24px rgba(129, 206, 81, 0.06),
+    0 0 22px rgba(140, 219, 89, 0.16),
+    0 12px 26px rgba(0, 0, 0, 0.36);
+}
+
+.shop-card.is-owned .owned-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 6px;
+  border: 1px solid rgba(194, 243, 147, 0.38);
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(54, 88, 43, 0.96), rgba(20, 44, 23, 0.96));
+  color: #e6f8ce;
+  font-size: calc(7px * var(--font-scale));
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  box-shadow:
+    inset 0 1px rgba(255, 255, 255, 0.08),
+    0 2px 7px rgba(0, 0, 0, 0.28);
+}
+
+.shop-card.is-owned .owned-pill .icon {
+  width: 8px;
+  height: 8px;
+}
+
+.shop-card.is-owned:not(.is-on-board) .shop-info b {
+  color: #f0f9df;
+  text-shadow:
+    0 1px 5px rgba(0, 0, 0, 0.45),
+    0 0 12px rgba(177, 237, 121, 0.08);
+}
+
+.shop-card.is-owned.is-poor {
+  opacity: 0.82;
+}
+
+@media (max-height: 680px) and (max-width: 1400px) {
+  .shop-card.is-owned:not(.is-on-board)::after {
+    width: 1px;
+    top: 12%;
+    bottom: 12%;
+  }
+
+  .shop-card.is-owned .owned-pill {
+    display: none !important;
+  }
+}
+
+/* ————————————————————————— 金克丝：鱼骨头火箭 / 双城姐妹 ————————————————————————— */
+
+.battle-projectile.proj-rocket {
+  width: clamp(13px, 1.5vw, 19px);
+  height: clamp(6px, 0.75vw, 9px);
+  border-radius: 55% 45% 45% 55%;
+  background:
+    linear-gradient(90deg, #c94282 0 38%, #ff9fc4 58%, #ffe6a8 100%);
+  border: 1px solid rgba(255, 238, 207, 0.55);
+  box-shadow:
+    0 0 10px rgba(255, 124, 175, 0.55),
+    0 0 20px rgba(255, 196, 108, 0.18);
+}
+
+.battle-projectile.proj-rocket::after {
+  content: "";
+  position: absolute;
+  right: 88%;
+  top: 50%;
+  width: 18px;
+  height: 5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, rgba(255, 145, 185, 0.65));
+  filter: blur(1px);
+  transform: translateY(-50%);
+}
+
+.spark-rocket {
+  background: radial-gradient(circle, #fff8cf 0 20%, #ff8fba 45%, transparent 72%);
+  box-shadow: 0 0 14px rgba(255, 126, 178, 0.7);
+}
+
+.battle-float.float-buff {
+  color: #ffd9e9;
+  text-shadow:
+    0 0 10px rgba(255, 112, 172, 0.6),
+    0 1px 4px rgba(0, 0, 0, 0.75);
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+
+/* ————————————————————————— 回合间隔幕 · Round Interval ————————————————————————— */
+
+#round-interval {
+  position: fixed;
+  inset: 0;
+  z-index: 96;
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+}
+
+#round-interval[hidden] {
+  display: none;
+}
+
+#round-interval .ri-veil {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(8, 18, 12, 0.28), rgba(4, 9, 6, 0.66) 68%),
+    linear-gradient(180deg, rgba(4, 9, 6, 0.55), rgba(4, 9, 6, 0.72));
+  backdrop-filter: blur(3px);
+  animation: ri-veil-in 0.32s var(--ease-silk) both;
+}
+
+@keyframes ri-veil-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+#round-interval .ri-card {
+  position: relative;
+  z-index: 1;
+  min-width: min(520px, 86vw);
+  padding: 26px 44px 24px;
+  border-radius: 16px;
+  text-align: center;
+  cursor: pointer;
+  background:
+    radial-gradient(ellipse 120% 90% at 50% 0%, var(--day-panel, rgba(233, 206, 141, 0.14)), transparent 62%),
+    linear-gradient(165deg, var(--day-panel, rgba(16, 30, 20, 0.96)), var(--day-panel-deep, rgba(6, 13, 9, 0.98)));
+  border: 1px solid var(--day-line, rgba(233, 206, 141, 0.3));
+  color: var(--day-ink, #edf4e3);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 30px 70px rgba(0, 0, 0, 0.45),
+    0 0 60px color-mix(in srgb, var(--ri-tone, #ffe36b) 14%, transparent);
+  animation: ri-card-in 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+#round-interval.is-out .ri-card {
+  animation: ri-card-out 0.4s var(--ease-silk) both;
+}
+
+@keyframes ri-card-in {
+  from { opacity: 0; transform: translateY(18px) scale(0.92); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes ri-card-out {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(-14px) scale(0.96); }
+}
+
+#round-interval .ri-card.tone-win { --ri-tone: #9ef07a; --ri-title: #c9f7ae; }
+#round-interval .ri-card.tone-lose { --ri-tone: #ff7a8a; --ri-title: #ffc4cc; }
+#round-interval .ri-card.tone-draw { --ri-tone: #d9d9c4; --ri-title: #eeeeD6; }
+#round-interval .ri-card.tone-pve { --ri-tone: #ffce55; --ri-title: #ffe9a8; }
+
+#round-interval .ri-kicker {
+  display: block;
+  font-size: calc(9.5px * var(--font-scale, 1));
+  letter-spacing: 0.3em;
+  color: color-mix(in srgb, var(--ri-tone, #ffe36b) 75%, var(--day-ink-soft, #9db194));
+}
+
+#round-interval .ri-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 10px 0 6px;
+  font-family: var(--display, inherit);
+  font-size: clamp(26px, 3vw, 34px);
+  color: var(--ri-title, #f3ecd0);
+  text-shadow: 0 0 26px color-mix(in srgb, var(--ri-tone, #ffe36b) 30%, transparent);
+}
+
+#round-interval .ri-title svg {
+  width: 26px;
+  height: 26px;
+  color: var(--ri-tone, #ffe36b);
+}
+
+#round-interval .ri-sub {
+  margin: 0 0 14px;
+  font-size: calc(10.5px * var(--font-scale, 1));
+  letter-spacing: 0.06em;
+  color: var(--day-ink-soft, #9db194);
+}
+
+#round-interval .ri-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin-bottom: 6px;
+}
+
+#round-interval .ri-hp {
+  font-size: calc(12px * var(--font-scale, 1));
+  color: var(--day-ink, #edf4e3);
+}
+
+#round-interval .ri-hp b {
+  font-size: calc(18px * var(--font-scale, 1));
+  color: var(--day-ink, #edf4e3);
+  font-variant-numeric: tabular-nums;
+}
+
+body[data-ui-theme="day"] #round-interval .ri-hp b { color: var(--day-ink); }
+
+#round-interval .ri-hp-delta {
+  margin-left: 7px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-style: normal;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: #ffd7d7;
+  background: rgba(201, 61, 61, 0.55);
+  animation: ri-hp-shake 0.5s 0.25s var(--ease-silk) both;
+}
+
+@keyframes ri-hp-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-3px); }
+  55% { transform: translateX(3px); }
+}
+
+#round-interval .ri-streak {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: calc(10px * var(--font-scale, 1));
+  font-weight: 700;
+}
+
+#round-interval .ri-streak.hot {
+  color: #ffd98a;
+  background: rgba(214, 122, 42, 0.28);
+  border: 1px solid rgba(255, 190, 100, 0.4);
+}
+
+#round-interval .ri-streak.cold {
+  color: #bfe3ff;
+  background: rgba(70, 120, 190, 0.24);
+  border: 1px solid rgba(130, 190, 255, 0.4);
+}
+
+#round-interval .ri-reward {
+  margin: 4px 0 0;
+  font-size: calc(9.5px * var(--font-scale, 1));
+  color: var(--day-gold, #ffce55);
+}
+
+#round-interval .ri-next {
+  position: relative;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--day-line, rgba(233, 206, 141, 0.25));
+  animation: ri-next-in 0.4s 0.55s var(--ease-silk) both;
+}
+
+#round-interval.is-lite .ri-next,
+#round-interval.is-out .ri-next {
+  animation-duration: 0.2s;
+  animation-delay: 0s;
+}
+
+@keyframes ri-next-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+#round-interval .ri-next b {
+  font-size: calc(15px * var(--font-scale, 1));
+  color: var(--day-ink, #ffe9a8);
+  letter-spacing: 0.04em;
+}
+
+body[data-ui-theme="day"] #round-interval .ri-next b { color: var(--day-ink); }
+
+#round-interval .ri-next em {
+  display: block;
+  margin-top: 3px;
+  font-style: normal;
+  font-size: calc(8.5px * var(--font-scale, 1));
+  letter-spacing: 0.22em;
+  color: var(--day-ink-soft, #9db194);
+}
+
+#round-interval .ri-stage-up {
+  position: absolute;
+  top: -11px;
+  right: 50%;
+  transform: translateX(50%);
+  padding: 3px 12px;
+  border-radius: 999px;
+  font-style: normal;
+  font-size: calc(9px * var(--font-scale, 1));
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: #fff7dd;
+  background: linear-gradient(90deg, #d68f3c, #c85a32);
+  box-shadow: 0 0 14px rgba(214, 143, 60, 0.5);
+  animation: ri-stage-pop 0.5s 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes ri-stage-pop {
+  from { opacity: 0; transform: translateX(50%) scale(0.5); }
+  to { opacity: 1; transform: translateX(50%) scale(1); }
+}
+
+#round-interval .ri-pips {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+#round-interval .ri-pips i {
+  width: 22px;
+  height: 7px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--day-ink-mute, #9db194) 30%, transparent);
+}
+
+#round-interval .ri-pips i.is-done {
+  background: color-mix(in srgb, var(--day-accent, #63bd55) 55%, transparent);
+}
+
+#round-interval .ri-pips i.is-now {
+  background: linear-gradient(90deg, var(--day-accent, #9ef07a), var(--ri-tone, #ffe36b));
+  box-shadow: 0 0 10px color-mix(in srgb, var(--ri-tone, #ffe36b) 45%, transparent);
+}
+
+#round-interval .ri-skip {
+  position: absolute;
+  bottom: 7%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: calc(8.5px * var(--font-scale, 1));
+  letter-spacing: 0.2em;
+  color: rgba(237, 244, 227, 0.5);
+  animation: ri-skip-hint 2.4s ease-in-out infinite;
+}
+
+@keyframes ri-skip-hint {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 0.8; }
+}
+
+/* 性能档 / reduced-motion：简化为快速淡入淡出 */
+#round-interval.is-lite .ri-card { animation-duration: 0.22s; }
+#round-interval.is-lite .ri-veil { backdrop-filter: none; animation-duration: 0.18s; }
+
+@media (prefers-reduced-motion: reduce) {
+  #round-interval .ri-veil { animation: none; opacity: 1; }
+  #round-interval .ri-card { animation: none; }
+  #round-interval .ri-next { animation: none; opacity: 1; }
+  #round-interval .ri-hp-delta { animation: none; }
+  #round-interval .ri-stage-up { animation: none; opacity: 1; }
+  #round-interval .ri-skip { animation: none; opacity: 0.6; }
+  #round-interval.is-out .ri-card { animation: none; opacity: 0; }
+}
+
+/* ————————————————————————— 无畏契约技能特效 ————————————————————————— */
+
+/* 不死鸟火区：持续灼烧的火焰池 */
+.battle-firezone {
+  position: absolute;
+  z-index: 10;
+  aspect-ratio: 1 / 0.9;
+  transform: translate(-50%, -46%);
+  border-radius: 50%;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 58%, rgba(255, 120, 40, 0.42), rgba(180, 60, 10, 0.22) 55%, transparent 72%);
+  box-shadow: 0 0 26px color-mix(in srgb, var(--fx, #ff8a4c) 40%, transparent), inset 0 0 24px rgba(255, 90, 20, 0.4);
+  animation: fx-firezone-pulse 0.9s ease-in-out infinite alternate;
+}
+
+.battle-firezone::before,
+.battle-firezone::after {
+  content: "";
+  position: absolute;
+  border-radius: 50% 50% 40% 40%;
+  filter: blur(1px);
+}
+
+.battle-firezone::before {
+  inset: 18% 30% 26% 30%;
+  background: linear-gradient(180deg, rgba(255, 236, 150, 0.9), rgba(255, 122, 40, 0.65) 55%, transparent);
+  animation: fx-flame 0.62s ease-in-out infinite alternate;
+}
+
+.battle-firezone::after {
+  inset: 34% 42% 36% 40%;
+  background: linear-gradient(180deg, #fff3c8, rgba(255, 170, 60, 0.8));
+  animation: fx-flame 0.48s 0.18s ease-in-out infinite alternate-reverse;
+}
+
+.battle-firezone b {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px dashed color-mix(in srgb, var(--fx, #ff8a4c) 55%, transparent);
+  animation: fx-firezone-ring 3.2s linear both;
+}
+
+@keyframes fx-firezone-pulse {
+  from { filter: brightness(0.95); transform: translate(-50%, -46%) scale(1); }
+  to { filter: brightness(1.12); transform: translate(-50%, -46%) scale(1.05); }
+}
+
+@keyframes fx-flame {
+  from { transform: translateY(2px) scaleY(0.85); opacity: 0.8; }
+  to { transform: translateY(-4px) scaleY(1.15); opacity: 1; }
+}
+
+@keyframes fx-firezone-ring {
+  0% { opacity: 0; transform: scale(0.5); }
+  18% { opacity: 1; transform: scale(1); }
+  82% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* 火区签名：火星上腾 */
+.battle-signature.sig-fireZone i {
+  width: 9px;
+  height: 14px;
+  margin: -7px 0 0 -4px;
+  border-radius: 60% 40% 55% 45%;
+  background: linear-gradient(180deg, #ffe8a0, var(--sig-color));
+  box-shadow: 0 0 9px var(--sig-color);
+  animation: sig-fire-spark 0.85s ease-out both;
+}
+
+.battle-signature.sig-fireZone i:nth-child(1) { --x: -34px; }
+.battle-signature.sig-fireZone i:nth-child(2) { --x: -10px; animation-delay: 0.07s; }
+.battle-signature.sig-fireZone i:nth-child(3) { --x: 14px; animation-delay: 0.14s; }
+.battle-signature.sig-fireZone i:nth-child(4) { --x: 36px; animation-delay: 0.05s; }
+
+@keyframes sig-fire-spark {
+  0% { opacity: 0; transform: translate(var(--x), 14px) rotate(-20deg) scale(0.4); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(var(--x) * 1.7), -50px) rotate(35deg) scale(1.15); }
+}
+
+/* 捷风闪现：青白残影闪爆 */
+.battle-blinkflash {
+  position: absolute;
+  z-index: 22;
+  width: 54px;
+  height: 54px;
+  transform: translate(-50%, -58%);
+  pointer-events: none;
+  background:
+    radial-gradient(circle, rgba(255, 255, 255, 0.9), var(--fx, #9be7ff) 40%, transparent 68%);
+  clip-path: polygon(50% 0, 68% 30%, 100% 42%, 74% 58%, 82% 92%, 50% 74%, 16% 90%, 28% 55%, 0 40%, 34% 28%);
+  filter: drop-shadow(0 0 12px var(--fx, #9be7ff));
+  animation: fx-blink 0.55s ease-out both;
+}
+
+@keyframes fx-blink {
+  0% { opacity: 0; transform: translate(-50%, -58%) scale(0.3) rotate(-40deg); }
+  30% { opacity: 1; transform: translate(-50%, -58%) scale(1.1) rotate(0deg); }
+  100% { opacity: 0; transform: translate(-50%, -66%) scale(0.7) rotate(40deg); }
+}
+
+/* 闪避跳字 */
+.battle-float.float-dodge {
+  color: #bfe9ff;
+  text-shadow: 0 0 10px rgba(140, 221, 255, 0.9), 0 1px 0 rgba(10, 30, 40, 0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .battle-firezone::before,
+  .battle-firezone::after,
+  .battle-blinkflash { animation: none !important; opacity: 0.7; }
+  .battle-firezone { animation: none !important; }
+  .battle-signature.sig-fireZone i { animation: none !important; }
+}
+
+
+/* ————————————————————————— 弈子转身动画（正面/背面立绘切换） ————————————————————————— */
+/* battle.js 在切换瞬间加 .is-turning：挤压(130ms) → 换立绘 → 展开。 */
+.battle-unit-art.is-turning {
+  animation: unit-turn-squash 0.3s cubic-bezier(0.45, 0, 0.25, 1) both;
+  z-index: 25;
+}
+
+@keyframes unit-turn-squash {
+  0% {
+    transform: scaleX(1) translateZ(0);
+    filter: brightness(1);
+  }
+  45% {
+    transform: scaleX(0.14) translateZ(0) translateY(1px);
+    filter: brightness(1.35) drop-shadow(0 0 8px rgba(255, 244, 204, 0.35));
+  }
+  100% {
+    transform: scaleX(1) translateZ(0);
+    filter: brightness(1);
+  }
+}
+
+/* 背面立绘微暗，强化“转身离去”的纵深暗示 */
+.battle-unit-art .unit-art.back-view {
+  filter: brightness(0.92) saturate(0.94);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .battle-unit-art.is-turning {
+    animation: none !important;
+  }
+}
+
+
+/* ============================================================
+   参照《金铲铲之战》样本（10:28–12:15）的动画增强 · 降强度版
+   · 大招四段式：蓄力法阵 → 冲击波+柔光 → 星云漩涡 → 散逸烟雾
+   · 弹道拖尾、大额伤害数字加重
+   · 回合转场：虹膜扩散遮罩 + 标题呼吸光
+   · 选卡确认：紫色脉冲反馈
+   · 商店发牌：卡面流光扫过
+   全部动效受 prefers-reduced-motion 与性能画质档门控。
+   ============================================================ */
+
+.battle-flash.ultimate-soft {
+  background:
+    radial-gradient(circle at 50% 46%, rgba(255, 255, 255, 0.2), color-mix(in srgb, var(--ult-color, #c79cff) 12%, transparent) 42%, transparent 72%);
+  animation: ult-flash 0.28s ease-out both;
+}
+
+@keyframes ult-flash {
+  0% { opacity: 0; }
+  22% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.battle-ult-charge {
+  position: absolute;
+  z-index: 7;
+  width: 30%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, color-mix(in srgb, var(--ult-color, #c79cff) 30%, transparent) 0 38%, transparent 68%);
+  border: 1px dashed color-mix(in srgb, var(--ult-color, #c79cff) 50%, transparent);
+  animation: ult-charge 0.9s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+
+.battle-ult-charge::before,
+.battle-ult-charge::after {
+  content: '';
+  position: absolute;
+  inset: 14%;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--ult-color, #c79cff) 55%, transparent);
+  animation: ult-charge-ring 0.8s ease-out both;
+}
+
+.battle-ult-charge::after {
+  inset: 30%;
+  animation-delay: 0.12s;
+}
+
+@keyframes ult-charge {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.4) rotate(0deg); }
+  35% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.2) rotate(80deg); }
+}
+
+@keyframes ult-charge-ring {
+  0% { opacity: 0; transform: scale(0.4); }
+  40% { opacity: 0.9; }
+  100% { opacity: 0; transform: scale(1.4); }
+}
+
+.battle-ult-wave {
+  position: absolute;
+  z-index: 7;
+  width: 26%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  pointer-events: none;
+  border: 2px solid color-mix(in srgb, var(--ult-color, #c79cff) 65%, transparent);
+  box-shadow:
+    0 0 24px 6px color-mix(in srgb, var(--ult-color, #c79cff) 30%, transparent),
+    inset 0 0 30px color-mix(in srgb, var(--ult-color, #c79cff) 26%, transparent);
+  animation: ult-wave 0.62s cubic-bezier(0.16, 0.84, 0.3, 1) both;
+}
+
+@keyframes ult-wave {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.25); }
+  18% { opacity: 0.9; }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.7); }
+}
+
+.battle-ult-vortex {
+  position: absolute;
+  z-index: 6;
+  width: 38%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  pointer-events: none;
+  filter: blur(0.6px);
+  animation: ult-vortex 1.1s ease-out both;
+}
+
+.battle-ult-vortex::before,
+.battle-ult-vortex::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+}
+
+.battle-ult-vortex::before {
+  inset: 0;
+  background:
+    radial-gradient(circle at 42% 40%, color-mix(in srgb, var(--ult-color, #c79cff) 55%, transparent) 0 10%, transparent 44%),
+    conic-gradient(from 0deg, transparent 0 16%, color-mix(in srgb, var(--ult-color, #c79cff) 42%, transparent) 24%, transparent 34% 52%, color-mix(in srgb, var(--ult-color, #c79cff) 30%, transparent) 60%, transparent 72%),
+    radial-gradient(circle, color-mix(in srgb, var(--ult-color, #c79cff) 22%, transparent) 0 40%, transparent 66%);
+  animation: ult-spin 1.1s linear both;
+}
+
+.battle-ult-vortex::after {
+  inset: 16%;
+  border: 1px solid color-mix(in srgb, var(--ult-color, #c79cff) 60%, transparent);
+  box-shadow: 0 0 26px color-mix(in srgb, var(--ult-color, #c79cff) 34%, transparent);
+  animation: ult-ring-pulse 0.9s ease-out both;
+}
+
+.battle-ult-vortex i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 2px;
+  height: 46%;
+  transform-origin: 50% 0;
+  border-radius: 2px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.85), transparent);
+  opacity: 0.8;
+  animation: ult-arc 0.85s ease-out both;
+}
+
+.battle-ult-vortex i:nth-child(1) { transform: rotate(18deg); }
+.battle-ult-vortex i:nth-child(2) { transform: rotate(158deg); animation-delay: 0.1s; }
+
+.battle-ult-vortex span,
+.battle-ult-vortex b,
+.battle-ult-vortex em,
+.battle-ult-vortex u {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  margin: -2px 0 0 -2px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 8px 2px color-mix(in srgb, var(--ult-color, #c79cff) 70%, transparent);
+  opacity: 0;
+  animation: ult-spark 0.85s ease-out both;
+}
+
+.battle-ult-vortex span:nth-of-type(1) { animation-delay: 0.05s; }
+.battle-ult-vortex span:nth-of-type(2) { animation-delay: 0.16s; }
+.battle-ult-vortex b:nth-of-type(1) { animation-delay: 0.1s; }
+.battle-ult-vortex b:nth-of-type(2) { animation-delay: 0.22s; }
+.battle-ult-vortex em:nth-of-type(1) { animation-delay: 0.14s; }
+.battle-ult-vortex em:nth-of-type(2) { animation-delay: 0.26s; }
+.battle-ult-vortex u:nth-of-type(1) { animation-delay: 0.18s; }
+.battle-ult-vortex u:nth-of-type(2) { animation-delay: 0.3s; }
+
+@keyframes ult-vortex {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+  22% { opacity: 0.95; }
+  72% { opacity: 0.75; }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.2); }
+}
+
+@keyframes ult-spin {
+  to { transform: rotate(200deg); }
+}
+
+@keyframes ult-ring-pulse {
+  0% { opacity: 0; transform: scale(0.5); }
+  30% { opacity: 0.9; }
+  100% { opacity: 0; transform: scale(1.25); }
+}
+
+@keyframes ult-arc {
+  0% { opacity: 0; height: 12%; }
+  30% { opacity: 0.9; height: 48%; }
+  100% { opacity: 0; height: 56%; }
+}
+
+@keyframes ult-spark {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.4); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--sx, 120px), var(--sy, -90px)) scale(0.2); }
+}
+
+.battle-ult-fade {
+  position: absolute;
+  z-index: 6;
+  width: 44%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, transparent 40%, color-mix(in srgb, var(--ult-color, #c79cff) 34%, transparent) 56%, transparent 74%);
+  animation: ult-fade 0.7s ease-out both;
+}
+
+@keyframes ult-fade {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.7); }
+  30% { opacity: 0.85; }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.35); }
+}
+
+/* —— 弹道拖尾 —— */
+.battle-projectile .proj-trail {
+  position: absolute;
+  right: 62%;
+  top: 50%;
+  width: 46px;
+  height: 6px;
+  transform: translateY(-50%);
+  border-radius: 999px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, currentColor 55%, rgba(255, 255, 255, 0.7)));
+  filter: blur(1px);
+  opacity: 0.75;
+}
+
+.battle-projectile.proj-pulse .proj-trail,
+.battle-projectile.proj-magic .proj-trail {
+  background: linear-gradient(90deg, transparent, rgba(180, 140, 255, 0.85));
+}
+
+.battle-projectile.proj-pea .proj-trail { background: linear-gradient(90deg, transparent, rgba(140, 255, 160, 0.8)); }
+
+/* —— 大额伤害数字加重 —— */
+.battle-float.is-heavy {
+  font-weight: 900;
+  filter: brightness(1.18) drop-shadow(0 0 8px rgba(255, 196, 92, 0.55));
+}
+
+/* —— 回合转场：虹膜扩散遮罩 + 标题呼吸光 —— */
+#round-interval .ri-veil {
+  clip-path: circle(160% at 50% 46%);
+  animation: ri-iris 0.52s cubic-bezier(0.2, 0.8, 0.3, 1) both, ri-veil-in 0.3s ease-out both;
+}
+
+@keyframes ri-iris {
+  0% { clip-path: circle(0% at 50% 46%); opacity: 0.2; }
+  55% { clip-path: circle(120% at 50% 46%); opacity: 1; }
+  100% { clip-path: circle(160% at 50% 46%); opacity: 1; }
+}
+
+#round-interval:not(.is-lite) .ri-title {
+  animation: ri-title-glow 1.9s ease-in-out infinite;
+}
+
+@keyframes ri-title-glow {
+  0%, 100% { text-shadow: 0 0 16px color-mix(in srgb, var(--ri-tone, #ffe36b) 30%, transparent); }
+  50% { text-shadow: 0 0 30px color-mix(in srgb, var(--ri-tone, #ffe36b) 58%, transparent), 0 0 48px color-mix(in srgb, var(--ri-tone, #ffe36b) 22%, transparent); }
+}
+
+/* —— 选卡确认：紫色脉冲反馈 —— */
+.augment-pick-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--augment-color, #c79cff) 26%, transparent), transparent 62%);
+  animation: augment-pick-flash 0.5s ease-out both;
+}
+
+@keyframes augment-pick-flash {
+  0% { opacity: 0; transform: scale(0.92); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.04); }
+}
+
+/* —— 商店发牌：卡面流光 —— */
+.shop-deal-shine {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 0;
+  background: linear-gradient(105deg, transparent 30%, rgba(255, 236, 180, 0.34) 46%, rgba(255, 255, 255, 0.5) 52%, transparent 70%);
+  transform: translateX(-120%);
+}
+
+.shop-card.deal-in .shop-deal-shine {
+  animation: shop-deal-shine 0.62s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+@keyframes shop-deal-shine {
+  0% { opacity: 0; transform: translateX(-120%); }
+  20% { opacity: 0.9; }
+  100% { opacity: 0; transform: translateX(120%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .battle-flash.ultimate-soft,
+  .battle-ult-charge,
+  .battle-ult-charge::before,
+  .battle-ult-charge::after,
+  .battle-ult-wave,
+  .battle-ult-vortex,
+  .battle-ult-vortex::before,
+  .battle-ult-vortex::after,
+  .battle-ult-vortex i,
+  .battle-ult-vortex span,
+  .battle-ult-vortex b,
+  .battle-ult-vortex em,
+  .battle-ult-vortex u,
+  .battle-ult-fade,
+  #round-interval .ri-veil,
+  #round-interval .ri-title,
+  .augment-pick-flash,
+  .shop-card.deal-in .shop-deal-shine {
+    animation: none !important;
+  }
+
+  #round-interval .ri-veil { clip-path: none; }
+}
+
+body[data-motion-quality="performance"] .battle-ult-charge,
+body[data-motion-quality="performance"] .battle-ult-wave,
+body[data-motion-quality="performance"] .battle-ult-vortex,
+body[data-motion-quality="performance"] .battle-ult-fade,
+body[data-motion-quality="performance"] .shop-card.deal-in .shop-deal-shine,
+body[data-motion-quality="performance"] #round-interval .ri-title {
+  animation: none !important;
+}
+
+body[data-motion-quality="performance"] #round-interval .ri-veil {
+  animation: ri-veil-in 0.2s ease-out both !important;
+  clip-path: none;
+}
+
+
+/* —— 亮度补偿：暗色棋盘上让四段演出更醒目（仍低于视频强度） —— */
+.battle-ult-charge {
+  background: radial-gradient(circle, color-mix(in srgb, var(--ult-color, #c79cff) 48%, transparent) 0 34%, transparent 68%);
+  border-color: color-mix(in srgb, var(--ult-color, #c79cff) 72%, transparent);
+}
+
+.battle-ult-charge::before,
+.battle-ult-charge::after {
+  border-color: color-mix(in srgb, var(--ult-color, #c79cff) 78%, transparent);
+}
+
+.battle-ult-wave {
+  border-width: 3px;
+  border-color: color-mix(in srgb, var(--ult-color, #c79cff) 85%, transparent);
+  box-shadow:
+    0 0 34px 12px color-mix(in srgb, var(--ult-color, #c79cff) 42%, transparent),
+    inset 0 0 40px color-mix(in srgb, var(--ult-color, #c79cff) 38%, transparent);
+}
+
+.battle-ult-vortex {
+  background: radial-gradient(circle, color-mix(in srgb, var(--ult-color, #c79cff) 42%, transparent) 0 26%, transparent 64%);
+  box-shadow: 0 0 80px 24px color-mix(in srgb, var(--ult-color, #c79cff) 30%, transparent);
+  mix-blend-mode: screen;
+}
+
+.battle-ult-vortex::before {
+  background:
+    radial-gradient(circle at 42% 40%, color-mix(in srgb, var(--ult-color, #c79cff) 85%, transparent) 0 10%, transparent 46%),
+    conic-gradient(from 0deg, transparent 0 14%, color-mix(in srgb, var(--ult-color, #c79cff) 68%, transparent) 22%, transparent 34% 50%, color-mix(in srgb, var(--ult-color, #c79cff) 52%, transparent) 58%, transparent 70%),
+    radial-gradient(circle, color-mix(in srgb, var(--ult-color, #c79cff) 38%, transparent) 0 38%, transparent 66%),
+    radial-gradient(circle, color-mix(in srgb, #ffffff 22%, transparent) 0 18%, transparent 42%);
+}
+
+.battle-ult-vortex::after {
+  border-color: color-mix(in srgb, var(--ult-color, #c79cff) 90%, transparent);
+  box-shadow: 0 0 40px color-mix(in srgb, var(--ult-color, #c79cff) 55%, transparent);
+}
+
+.battle-ult-vortex i {
+  height: 52%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(255, 255, 255, 0.35) 40%, transparent);
+  box-shadow: 0 0 10px 3px color-mix(in srgb, var(--ult-color, #c79cff) 70%, transparent);
+}
+
+.battle-ult-vortex span,
+.battle-ult-vortex b,
+.battle-ult-vortex em,
+.battle-ult-vortex u {
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  box-shadow: 0 0 12px 4px color-mix(in srgb, var(--ult-color, #c79cff) 85%, transparent);
+}
+
+.battle-ult-fade {
+  background: radial-gradient(circle, transparent 36%, color-mix(in srgb, var(--ult-color, #c79cff) 52%, transparent) 54%, transparent 76%);
+  box-shadow: 0 0 60px 18px color-mix(in srgb, var(--ult-color, #c79cff) 22%, transparent);
+}
+
+.battle-flash.ultimate-soft {
+  background:
+    radial-gradient(circle at 50% 46%, rgba(255, 255, 255, 0.3), color-mix(in srgb, var(--ult-color, #c79cff) 20%, transparent) 42%, transparent 74%);
+}

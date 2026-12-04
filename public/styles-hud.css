@@ -1,0 +1,353 @@
+/* ============================================================
+   HUD 精修层（参考《金铲铲之战》/ TFT 对局 UI）
+   · 底部 dock / 商店：深色描金面板（夜间），日间主题给奶油+描金变体
+   · 顶部阶段倒计时：描金圆角面板
+   · 商店卡：羁绊行置顶、费用徽章、发牌入场动画、悬停浮起
+   · 动效精简：dock 每回合入场、数值弹跳、血条平滑、准备键呼吸光
+   加载顺序：最后（覆盖既有层）；仅 ≥1024px 桌面宽度生效，避免影响手机横屏。
+   ============================================================ */
+
+@media (min-width: 1024px) {
+
+  /* ——— 底部 dock：深色描金面板 ——— */
+  body[data-screen='game'] .game-screen .bottom-dock {
+    position: relative;
+    background:
+      linear-gradient(180deg, rgba(24, 38, 28, 0.97), rgba(9, 16, 12, 0.99)), #091008 !important;
+    border-top: 1px solid rgba(224, 200, 140, 0.5) !important;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 236, 180, 0.14),
+      inset 0 14px 30px rgba(0, 0, 0, 0.35),
+      0 -16px 44px rgba(0, 0, 0, 0.42) !important;
+  }
+
+  body[data-screen='game'] .game-screen .bottom-dock::before {
+    content: '';
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    top: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(255, 216, 120, 0.55), transparent);
+    pointer-events: none;
+  }
+
+  /* ——— 中央阳光座（大金币数值） ——— */
+  body[data-screen='game'] .game-screen .sun-bank {
+    background: linear-gradient(180deg, rgba(30, 46, 34, 0.98), rgba(12, 20, 15, 0.99)), #0c140f !important;
+    border: 1px solid rgba(224, 200, 140, 0.55) !important;
+    border-radius: 12px !important;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 236, 180, 0.16),
+      0 4px 14px rgba(0, 0, 0, 0.4) !important;
+    padding: 5px 16px 5px 10px !important;
+  }
+
+  body[data-screen='game'] .game-screen .sun-bank b {
+    font-size: 25px;
+    color: var(--gold) !important;
+    text-shadow: 0 0 14px rgba(255, 211, 92, 0.35);
+  }
+
+  body[data-screen='game'] .game-screen .level-bank {
+    background: rgba(12, 20, 15, 0.7) !important;
+    border: 1px solid rgba(224, 200, 140, 0.28) !important;
+    border-radius: 10px !important;
+    padding: 4px 10px !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-badges .streak-bank,
+  body[data-screen='game'] .game-screen .dock-badges .dock-interest,
+  body[data-screen='game'] .game-screen .dock-badges .free-reroll-bank {
+    background: rgba(12, 20, 15, 0.66) !important;
+    border: 1px solid rgba(224, 200, 140, 0.24) !important;
+    border-radius: 8px !important;
+    padding: 2px 9px !important;
+  }
+
+  /* ——— dock 操作按钮：描金小按钮 ——— */
+  body[data-screen='game'] .game-screen .dock-actions .button.utility {
+    background: linear-gradient(180deg, rgba(36, 54, 40, 0.96), rgba(14, 24, 17, 0.98)), #0e1811 !important;
+    border: 1px solid rgba(224, 200, 140, 0.4) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 236, 180, 0.12) !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-actions .button.utility:hover:not(:disabled) {
+    border-color: rgba(255, 216, 120, 0.7) !important;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 236, 180, 0.16),
+      0 0 14px rgba(255, 211, 92, 0.22) !important;
+  }
+
+  /* ——— 商店面板：描金深色 ——— */
+  body[data-screen='game'] .game-screen .shop-shell {
+    background:
+      linear-gradient(180deg, rgba(24, 38, 28, 0.96), rgba(10, 17, 12, 0.98)), #0a110c !important;
+    border: 1px solid rgba(224, 200, 140, 0.42) !important;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 236, 180, 0.12),
+      0 10px 28px rgba(0, 0, 0, 0.4) !important;
+  }
+
+  /* ——— 商店卡：深色牌面 + 费用描边 + 羁绊行置顶 ——— */
+  body[data-screen='game'] .game-screen .shop-card {
+    background: linear-gradient(180deg, rgba(22, 34, 26, 0.96), rgba(10, 17, 12, 0.99)), #0a110c !important;
+    border: 1.5px solid color-mix(in srgb, var(--shop-cost-color, #7db8ff) 55%, rgba(224, 200, 140, 0.5)) !important;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 236, 180, 0.12),
+      0 6px 16px rgba(0, 0, 0, 0.42) !important;
+    transition:
+      transform 0.18s cubic-bezier(0.2, 0.8, 0.3, 1),
+      box-shadow 0.18s ease,
+      border-color 0.18s ease !important;
+  }
+
+  body[data-screen='game'] .game-screen .shop-card:hover:not(.is-disabled):not(.is-poor) {
+    transform: translateY(-4px) !important;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 236, 180, 0.16),
+      0 10px 24px rgba(0, 0, 0, 0.5),
+      0 0 18px color-mix(in srgb, var(--shop-cost-color, #7db8ff) 35%, transparent) !important;
+  }
+
+  body[data-screen='game'] .game-screen .shop-info {
+    display: flex;
+    flex-direction: column;
+  }
+
+  body[data-screen='game'] .game-screen .shop-traits {
+    order: -1;
+  }
+
+  body[data-screen='game'] .game-screen .shop-card .shop-info b {
+    color: #f4f9e8 !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+  }
+
+  body[data-screen='game'] .game-screen .shop-card .shop-traits,
+  body[data-screen='game'] .game-screen .shop-card .shop-traits span {
+    color: rgba(244, 249, 232, 0.85) !important;
+  }
+
+  body[data-screen='game'] .game-screen .shop-cost {
+    background: rgba(4, 12, 6, 0.88), #040c06 !important;
+    color: var(--gold) !important;
+    border-color: rgba(224, 200, 140, 0.45) !important;
+  }
+
+  /* ——— 顶部阶段/倒计时：描金圆角面板 ——— */
+  body[data-screen='game'] .game-screen .match-clock {
+    background: linear-gradient(180deg, rgba(24, 38, 28, 0.96), rgba(10, 17, 12, 0.98)) !important;
+    border: 1px solid rgba(224, 200, 140, 0.55) !important;
+    border-radius: 14px !important;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 236, 180, 0.15),
+      0 8px 24px rgba(0, 0, 0, 0.4) !important;
+  }
+
+  body[data-screen='game'] .game-screen .clock-time {
+    color: var(--gold) !important;
+    text-shadow: 0 0 16px rgba(255, 211, 92, 0.3) !important;
+  }
+
+  body[data-screen='game'] .game-screen .stage-summary {
+    background: linear-gradient(180deg, rgba(24, 38, 28, 0.9), rgba(10, 17, 12, 0.94)) !important;
+    border: 1px solid rgba(224, 200, 140, 0.3) !important;
+    border-radius: 12px !important;
+    padding: 4px 12px 6px !important;
+  }
+
+  /* ——— 左侧装备架：描金小 plaque ——— */
+  body[data-screen='game'] .game-screen .side-item-rack .item-shelf-chip {
+    background: linear-gradient(180deg, rgba(30, 46, 34, 0.96), rgba(12, 20, 15, 0.99)), #0c140f !important;
+    border: 1px solid rgba(224, 200, 140, 0.45) !important;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 236, 180, 0.14),
+      0 4px 12px rgba(0, 0, 0, 0.38) !important;
+  }
+
+  body[data-screen='game'] .game-screen .side-item-rack .item-shelf-chip:hover {
+    border-color: rgba(255, 216, 120, 0.7) !important;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 236, 180, 0.18),
+      0 0 16px rgba(255, 211, 92, 0.28) !important;
+  }
+
+  /* ——— 右侧排行：名次章 + 生命条平滑 ——— */
+  body[data-screen='game'] .game-screen .standing-row .standing-rank {
+    border: 1px solid rgba(224, 200, 140, 0.4) !important;
+    border-radius: 7px !important;
+    background: rgba(12, 20, 15, 0.66) !important;
+    color: var(--gold-soft) !important;
+  }
+
+  body[data-screen='game'] .game-screen .standing-hpbar i {
+    transition: width 0.45s cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+
+  /* ——— 动效（精简版） ——— */
+  /* 注意：styles-quality.css 会在非入场帧对 .shop-card / .bottom-dock 施加
+     animation-name:none !important（防止挂载动画逐帧重放）。发牌与入场是
+     有条件触发的动画，用双类提高优先级抢回 animation-name。 */
+  body[data-screen='game'] .game-screen .bottom-dock.dock-enter.dock-enter {
+    animation-name: hud-dock-in !important;
+    animation-duration: 0.45s !important;
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1) !important;
+    animation-fill-mode: both !important;
+  }
+
+  body[data-screen='game'] .game-screen .shop-card.deal-in.deal-in {
+    animation-name: hud-card-deal !important;
+    animation-duration: 0.32s !important;
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1) !important;
+    animation-fill-mode: both !important;
+    animation-delay: var(--deal-delay, 0ms) !important;
+  }
+
+  body[data-screen='game'] .game-screen .ready-button.primary:not(:disabled) {
+    animation: hud-ready-glow 2.4s ease-in-out infinite;
+  }
+
+  @keyframes hud-dock-in {
+    from {
+      opacity: 0;
+      transform: translateY(22px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes hud-card-deal {
+    from {
+      opacity: 0;
+      transform: translateY(14px) rotateX(12deg) scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes hud-ready-glow {
+    0%,
+    100% {
+      box-shadow: 0 0 0 rgba(155, 232, 105, 0);
+    }
+    50% {
+      box-shadow: 0 0 18px rgba(155, 232, 105, 0.45);
+    }
+  }
+
+  /* ——— 日间主题变体：奶油面板 + 描金 ——— */
+  body[data-ui-theme='day'][data-screen='game'] .game-screen .bottom-dock {
+    background:
+      linear-gradient(180deg, rgba(255, 253, 244, 0.97), rgba(243, 240, 226, 0.99)), #f3f0e2 !important;
+    border-top: 1px solid rgba(146, 116, 44, 0.55) !important;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.9),
+      inset 0 12px 26px rgba(120, 110, 70, 0.08),
+      0 -14px 40px rgba(90, 90, 60, 0.18) !important;
+  }
+
+  body[data-ui-theme='day'][data-screen='game'] .game-screen .bottom-dock::before {
+    background: linear-gradient(90deg, transparent, rgba(178, 142, 60, 0.5), transparent);
+  }
+
+  body[data-ui-theme='day'][data-screen='game'] .game-screen .sun-bank {
+    background: linear-gradient(180deg, #ffffff, #f7f3e4), #f7f3e4 !important;
+    border-color: rgba(146, 116, 44, 0.55) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 4px 14px rgba(120, 110, 70, 0.16) !important;
+  }
+
+  body[data-ui-theme='day'][data-screen='game'] .game-screen .sun-bank b {
+    color: #8a6410 !important;
+    text-shadow: none !important;
+  }
+
+  body[data-ui-theme='day'][data-screen='game'] .game-screen .level-bank,
+  body[data-ui-theme='day'][data-screen='game'] .game-screen .dock-badges .streak-bank,
+  body[data-ui-theme='day'][data-screen='game'] .game-screen .dock-badges .dock-interest,
+  body[data-ui-theme='day'][data-screen='game'] .game-screen .dock-badges .free-reroll-bank {
+    background: rgba(255, 255, 255, 0.78) !important;
+    border-color: rgba(146, 116, 44, 0.35) !important;
+  }
+
+  body[data-ui-theme='day'][data-screen='game'] .game-screen .dock-actions .button.utility {
+    background: linear-gradient(180deg, #ffffff, #f4f1e2), #f4f1e2 !important;
+    border-color: rgba(146, 116, 44, 0.45) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+  }
+
+  body[data-ui-theme='day'][data-screen='game'] .game-screen .dock-actions .button.utility:hover:not(:disabled) {
+    border-color: rgba(178, 142, 60, 0.75) !important;
+    box-shadow: 0 0 14px rgba(178, 142, 60, 0.25) !important;
+  }
+
+  body[data-ui-theme='day'][data-screen='game'] .game-screen .shop-shell {
+    background: linear-gradient(180deg, rgba(255, 253, 244, 0.97), rgba(243, 240, 226, 0.99)), #f3f0e2 !important;
+    border-color: rgba(146, 116, 44, 0.4) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 10px 28px rgba(120, 110, 70, 0.14) !important;
+  }
+
+  body[data-ui-theme='day'][data-screen='game'] .game-screen .shop-card {
+    background: linear-gradient(180deg, #ffffff, #f6f9ee), #f6f9ee !important;
+    border: 2px solid var(--day-line) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 3px 10px rgba(96, 125, 76, 0.14) !important;
+  }
+
+  body[data-ui-theme='day'][data-screen='game'] .game-screen .shop-card:hover:not(.is-disabled):not(.is-poor) {
+    transform: translateY(-4px) !important;
+    box-shadow: 0 8px 18px rgba(96, 125, 76, 0.2) !important;
+  }
+
+  /* 日间：商店卡底部信息带保持深色，文字保持白色（上一轮可读性修复） */
+
+  body[data-ui-theme='day'][data-screen='game'] .game-screen .shop-cost {
+    background: rgba(255, 255, 255, 0.9) !important;
+    color: #6e4a06 !important;
+    border-color: var(--day-line-strong) !important;
+  }
+
+  body[data-ui-theme='day'][data-screen='game'] .game-screen .match-clock {
+    background: linear-gradient(180deg, rgba(255, 253, 244, 0.96), rgba(243, 240, 226, 0.98)), #f3f0e2 !important;
+    border-color: rgba(146, 116, 44, 0.55) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 8px 24px rgba(120, 110, 70, 0.16) !important;
+  }
+
+  body[data-ui-theme='day'][data-screen='game'] .game-screen .clock-time {
+    color: #8a6410 !important;
+    text-shadow: none !important;
+  }
+
+  body[data-ui-theme='day'][data-screen='game'] .game-screen .stage-summary {
+    background: linear-gradient(180deg, rgba(255, 253, 244, 0.92), rgba(243, 240, 226, 0.96)) !important;
+    border-color: rgba(146, 116, 44, 0.32) !important;
+  }
+
+  body[data-ui-theme='day'][data-screen='game'] .game-screen .side-item-rack .item-shelf-chip {
+    background: linear-gradient(180deg, #ffffff, #f6f4e6), #f6f4e6 !important;
+    border-color: rgba(146, 116, 44, 0.45) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 4px 12px rgba(120, 110, 70, 0.14) !important;
+  }
+
+  body[data-ui-theme='day'][data-screen='game'] .game-screen .standing-row .standing-rank {
+    border-color: rgba(146, 116, 44, 0.4) !important;
+    background: rgba(255, 255, 255, 0.8) !important;
+    color: #6e5410 !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    body[data-screen='game'] .game-screen .bottom-dock.dock-enter.dock-enter,
+    body[data-screen='game'] .game-screen .shop-card.deal-in.deal-in,
+    body[data-screen='game'] .game-screen .ready-button.primary:not(:disabled) {
+      animation-name: none !important;
+      animation-duration: 0s !important;
+    }
+
+    body[data-screen='game'] .game-screen .standing-hpbar i {
+      transition: none !important;
+    }
+  }
+}

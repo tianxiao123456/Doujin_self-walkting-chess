@@ -1,0 +1,2427 @@
+/* ============================================================
+   最终界面层（最后加载）
+   1. 对局内排版严格对齐参考图：顶部「阶段胶囊 + 8 人头像条 + 进度 + 内联倒计时」、
+      左侧「装备栏 + 羁绊小图标列」、底部「等级/购买经验/刷新 → 商店 → 准备」，
+      底部中央金币座；主页新增联动提示；白日主题 UI 浅色化；圆角 16/12/8 统一。
+   2. 所有规则使用足够高的选择器优先级覆盖前序层；圆角与白日底色使用 !important。
+   ============================================================ */
+
+/* ———————————————————— 圆角规格 ———————————————————— */
+:root {
+  --ui-radius-lg: 16px;
+  --ui-radius-md: 12px;
+  --ui-radius-sm: 8px;
+}
+
+.game-screen :is(.traits-panel, .log-panel, .global-standings, .shop-shell, .board-shell, .inspector, .right-rail > section),
+.left-rail,
+.title-screen :is(.mode-card, .player-chip, .campaign-ribbon, .tutorial-ribbon, .network-ribbon),
+:is(.modal-card, .settings-section, .augment-draft, .result-card, .history-modal, .match-summary),
+#round-interval .ri-card {
+  border-radius: var(--ui-radius-lg) !important;
+}
+
+.game-screen :is(.shop-card, .bench-station, .dock-command, .dock-play, .dock-ready, .sun-bank, .level-bank, .sell-zone, .edge-level-badge, .match-clock, .stage-pill, .item-shelf, .edge-item-rail .item-shelf, .dock-badges > *, .shop-card .shop-info, .shop-card .shop-art, .board-meta),
+.title-screen :is(.mode-card .mode-icon, .collab-ribbon, .settings-card),
+:is(.settings-section .setting-toggle, .theme-card, .legend-card),
+.augment-choice {
+  border-radius: var(--ui-radius-md) !important;
+}
+
+:is(.game-screen .button, .game-screen .icon-button, .game-screen .text-button, .shop-lock-button, .ready-button, .shop-hints kbd, .btn-key, .trait-row, .bench-slot, .item-shelf-chip, .owned-pill, .shop-cost, .free-reroll-chip, .augment-pending-badge, .augment-count, .dock-interest, .streak-bank, .free-reroll-bank, .shop-title, .top-actions-copy),
+.site-top .text-button,
+.site-top .icon-button,
+.modal-close,
+.augment-choice-pick,
+.tooltip-inner,
+.toast {
+  border-radius: var(--ui-radius-sm) !important;
+}
+
+/* ———————————————————— 对局内：严格照图排版（桌面） ———————————————————— */
+@media (min-width: 1001px) {
+
+  /* 顶部：无品牌，中央「阶段胶囊 + 头像条 + 进度 + 内联倒计时」，右侧仅图标 */
+  body[data-screen='game'] .game-screen .game-topbar {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    align-items: center !important;
+    height: 72px !important;
+    min-height: 72px !important;
+    max-height: 72px !important;
+    padding: 6px 18px 0 !important;
+    gap: 10px !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+
+  body[data-screen='game'] .game-screen .topbar-left,
+  body[data-screen='game'] .game-screen .game-brand {
+    display: none !important;
+  }
+
+  body[data-screen='game'] .game-screen .topbar-center {
+    grid-column: 1 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 0 !important;
+    min-width: 0 !important;
+  }
+
+  body[data-screen='game'] .game-screen .top-player-row {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    min-width: 0 !important;
+  }
+
+  body[data-screen='game'] .game-screen .stage-pill {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    height: 30px !important;
+    padding: 0 10px !important;
+    border-radius: var(--ui-radius-sm) !important;
+    background: linear-gradient(180deg, rgba(32, 48, 34, 0.96), rgba(11, 19, 13, 0.98)), #0c140f !important;
+    border: 1px solid rgba(226, 202, 140, 0.55) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 236, 180, 0.16) !important;
+  }
+
+  body[data-screen='game'] .game-screen .stage-pill b {
+    font-size: 19px !important;
+    line-height: 1 !important;
+    color: #ffd35c !important;
+  }
+
+  body[data-screen='game'] .game-screen .stage-pill em {
+    font-size: 10px !important;
+    color: #cdbf9a !important;
+  }
+
+  body[data-screen='game'] .game-screen .top-player-strip {
+    display: flex !important;
+    align-items: center !important;
+    gap: 3px !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+  }
+
+  body[data-screen='game'] .game-screen .strip-player {
+    width: 30px !important;
+    height: 30px !important;
+    flex: 0 0 auto !important;
+    border-radius: 50% !important;
+    border: 1px solid rgba(226, 202, 140, 0.45) !important;
+    background: rgba(10, 18, 12, 0.9) !important;
+  }
+
+  body[data-screen='game'] .game-screen .strip-player.is-self {
+    border-color: #ffd35c !important;
+    box-shadow: 0 0 10px rgba(255, 211, 92, 0.4) !important;
+  }
+
+  body[data-screen='game'] .game-screen .stage-track {
+    display: flex !important;
+    align-items: center !important;
+    gap: 2px !important;
+    flex: 0 0 auto !important;
+  }
+
+  body[data-screen='game'] .game-screen .match-clock {
+    position: static !important;
+    inset: auto !important;
+    order: 0 !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 7px !important;
+    width: auto !important;
+    height: 30px !important;
+    min-height: 0 !important;
+    padding: 0 10px !important;
+    border-radius: var(--ui-radius-sm) !important;
+    background: linear-gradient(180deg, rgba(24, 38, 28, 0.92), rgba(10, 17, 12, 0.95)), #0a110c !important;
+    border: 1px solid rgba(224, 200, 140, 0.42) !important;
+    box-shadow: none !important;
+  }
+
+  body[data-screen='game'] .game-screen .match-clock .clock-phase {
+    display: flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+    font-size: 9px !important;
+    color: #cdbf9a !important;
+    white-space: nowrap !important;
+  }
+
+  body[data-screen='game'] .game-screen .match-clock .clock-time {
+    font-size: 16px !important;
+    line-height: 1 !important;
+    color: #f3e8c8 !important;
+  }
+
+  body[data-screen='game'] .game-screen .match-clock .clock-progress {
+    position: static !important;
+    width: 90px !important;
+    flex: 0 0 90px !important;
+    height: 6px !important;
+    border-radius: 99px !important;
+    background: rgba(255, 255, 255, 0.1) !important;
+    overflow: hidden !important;
+  }
+
+  body[data-screen='game'] .game-screen .match-clock .clock-progress i {
+    display: block !important;
+    height: 100% !important;
+    border-radius: 99px !important;
+    background: linear-gradient(90deg, #f0c75e, #ffdf8f) !important;
+  }
+
+  body[data-screen='game'] .game-screen .match-clock .clock-note {
+    display: none !important;
+  }
+
+  body[data-screen='game'] .game-screen .game-top-actions {
+    grid-column: 2 !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+  }
+
+  body[data-screen='game'] .game-screen .game-top-actions .top-actions-copy {
+    display: none !important;
+  }
+
+  body[data-screen='game'] .game-screen .game-top-actions .icon-button {
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: var(--ui-radius-sm) !important;
+    background: rgba(10, 18, 12, 0.72) !important;
+    border: 1px solid rgba(224, 200, 140, 0.38) !important;
+    color: #e7d9b4 !important;
+  }
+
+  body[data-screen='game'] .game-screen {
+    --dock-h: 276px;
+  }
+
+  body[data-screen='game'] .game-screen .game-footer.bottom-dock {
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    top: auto !important;
+    height: var(--dock-h) !important;
+    z-index: 9 !important;
+  }
+
+  /* 主区域：左「装备+羁绊图标列」 / 中棋盘 / 右排行 */
+  body[data-screen='game'] .game-screen .game-layout {
+    position: fixed !important;
+    top: 72px !important;
+    right: 0 !important;
+    bottom: var(--dock-h, 236px) !important;
+    left: 0 !important;
+    display: grid !important;
+    grid-template-columns: 178px minmax(0, 1fr) 246px !important;
+    gap: 10px !important;
+    padding: 0 16px 2px !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+
+  body[data-screen='game'] .game-screen .left-rail {
+    grid-column: 1 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+    width: auto !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+  }
+
+  body[data-screen='game'] .game-screen .edge-item-rail {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: flex-start !important;
+    gap: 6px !important;
+    flex: 0 0 auto !important;
+    width: 100% !important;
+  }
+
+  body[data-screen='game'] .game-screen .edge-item-rail .item-shelf {
+    flex: 1 1 auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 4px !important;
+    padding: 6px !important;
+    border-radius: var(--ui-radius-md) !important;
+    background: linear-gradient(180deg, rgba(25, 39, 29, 0.95), rgba(10, 17, 12, 0.98)), #0a110c !important;
+    border: 1px solid rgba(224, 200, 140, 0.42) !important;
+    min-height: 0 !important;
+    max-height: 138px !important;
+  }
+
+  body[data-screen='game'] .game-screen .edge-item-rail .item-shelf-label {
+    display: none !important;
+  }
+
+  body[data-screen='game'] .game-screen .edge-item-rail .item-shelf-list {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 4px !important;
+    align-content: start !important;
+    overflow-y: auto !important;
+    scrollbar-width: none !important;
+    min-height: 0 !important;
+  }
+
+  body[data-screen='game'] .game-screen .edge-item-rail .item-shelf-chip {
+    position: relative !important;
+    width: 100% !important;
+    height: 34px !important;
+    min-width: 0 !important;
+    border-radius: var(--ui-radius-sm) !important;
+  }
+
+  body[data-screen='game'] .game-screen .edge-item-rail .item-shelf-chip .shelf-keycap {
+    position: absolute !important;
+    top: 1px !important;
+    right: 2px !important;
+    padding: 0 3px !important;
+    border-radius: 4px !important;
+    font-size: 8px !important;
+    color: #ffe3a4 !important;
+    background: rgba(255, 211, 92, 0.2) !important;
+    border: 1px solid rgba(255, 211, 92, 0.4) !important;
+  }
+
+  body[data-screen='game'] .game-screen .edge-item-rail .item-shelf-empty {
+    grid-column: 1 / -1 !important;
+    font-size: 9px !important;
+    text-align: center !important;
+  }
+
+  body[data-screen='game'] .game-screen .edge-level-badge {
+    flex: 0 0 52px !important;
+    width: 52px !important;
+    padding: 5px 2px !important;
+    border-radius: var(--ui-radius-md) !important;
+    background: linear-gradient(180deg, rgba(32, 48, 34, 0.96), rgba(11, 19, 13, 0.98)), #0c140f !important;
+    border: 1px solid rgba(224, 200, 140, 0.55) !important;
+    color: #cdbf9a !important;
+    font-size: 9px !important;
+  }
+
+  body[data-screen='game'] .game-screen .edge-level-badge b {
+    font-size: 17px !important;
+    color: #ffd35c !important;
+  }
+
+  body[data-screen='game'] .game-screen .edge-level-badge span {
+    display: none !important;
+  }
+
+  body[data-screen='game'] .game-screen .edge-key-hints {
+    display: none !important;
+  }
+
+  body[data-screen='game'] .game-screen .left-rail-panels {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+    flex: 0 1 auto !important;
+    min-height: 0 !important;
+    min-width: 0 !important;
+  }
+
+  body[data-screen='game'] .game-screen .traits-panel {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 4px !important;
+    flex: 0 0 auto !important;
+    max-height: 48% !important;
+    min-height: 0 !important;
+    padding: 8px !important;
+    border-radius: var(--ui-radius-lg) !important;
+    background: linear-gradient(180deg, rgba(22, 35, 26, 0.92), rgba(9, 16, 11, 0.96)), #0a110c !important;
+    border: 1px solid rgba(224, 200, 140, 0.34) !important;
+  }
+
+  body[data-screen='game'] .game-screen .traits-panel .panel-heading {
+    flex: 0 0 auto !important;
+    min-height: 18px !important;
+    margin: 0 0 2px !important;
+    padding: 0 !important;
+  }
+
+  body[data-screen='game'] .game-screen .traits-panel .panel-kicker {
+    display: none !important;
+  }
+
+  body[data-screen='game'] .game-screen .traits-panel .panel-heading h3 {
+    font-size: 12px !important;
+    color: #eadfbe !important;
+  }
+
+  body[data-screen='game'] .game-screen .traits-panel .panel-count {
+    font-size: 9px !important;
+    color: #b9aa84 !important;
+  }
+
+  body[data-screen='game'] .game-screen .traits-scroll {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-content: flex-start !important;
+    gap: 4px !important;
+    overflow-y: auto !important;
+    scrollbar-width: none !important;
+    min-height: 0 !important;
+  }
+
+  body[data-screen='game'] .game-screen .traits-scroll .trait-row {
+    display: flex !important;
+    align-items: center !important;
+    gap: 3px !important;
+    width: auto !important;
+    min-height: 26px !important;
+    padding: 2px 6px !important;
+    border-radius: var(--ui-radius-sm) !important;
+    background: rgba(255, 255, 255, 0.04) !important;
+    border: 1px solid rgba(224, 200, 140, 0.24) !important;
+  }
+
+  body[data-screen='game'] .game-screen .traits-scroll .trait-row .trait-glyph {
+    width: 18px !important;
+    height: 18px !important;
+    font-size: 12px !important;
+  }
+
+  body[data-screen='game'] .game-screen .traits-scroll .trait-row .trait-body {
+    display: flex !important;
+    align-items: center !important;
+    gap: 2px !important;
+  }
+
+  body[data-screen='game'] .game-screen .traits-scroll .trait-row .trait-pips,
+  body[data-screen='game'] .game-screen .traits-scroll .trait-row p {
+    display: none !important;
+  }
+
+  body[data-screen='game'] .game-screen .traits-scroll .trait-row .trait-name-row {
+    display: flex !important;
+    align-items: center !important;
+    gap: 3px !important;
+    font-size: 10px !important;
+    white-space: nowrap !important;
+  }
+
+  body[data-screen='game'] .game-screen .traits-scroll .trait-row .trait-name-row b {
+    font-size: 10px !important;
+    color: #efe3c2 !important;
+  }
+
+  body[data-screen='game'] .game-screen .traits-scroll .trait-row .trait-name-row span {
+    font-size: 9px !important;
+    color: #c9b98f !important;
+  }
+
+  body[data-screen='game'] .game-screen .log-panel {
+    display: none !important;
+  }
+
+  /* 底部：指令列 / 商店 / 准备，金币座浮于 dock 顶部中央 */
+  body[data-screen='game'] .game-screen .game-footer.bottom-dock {
+    display: grid !important;
+    grid-template-columns: 186px minmax(0, 1fr) 176px !important;
+    gap: 8px !important;
+    padding: 8px 16px 10px !important;
+    min-height: 0 !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-command {
+    position: static !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 5px !important;
+    padding: 8px !important;
+    min-height: 0 !important;
+  }
+
+  body[data-screen='game'] .game-screen .bottom-dock > .dock-command .dock-econ {
+    position: absolute !important;
+    left: 50% !important;
+    top: -15px !important;
+    transform: translateX(-50%) !important;
+    margin: 0 !important;
+    z-index: 8 !important;
+    width: auto !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-command .level-bank {
+    flex: 0 0 auto !important;
+    margin-top: 2px !important;
+    padding: 4px 7px !important;
+    border-radius: var(--ui-radius-sm) !important;
+  }
+
+  body[data-screen='game'] .game-screen .bottom-dock > .dock-command .dock-actions {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 5px !important;
+    width: 100% !important;
+    flex: 0 0 auto !important;
+  }
+
+  body[data-screen='game'] .game-screen .bottom-dock > .dock-command .dock-actions .button.utility {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 6px !important;
+    width: 100% !important;
+    min-height: 34px !important;
+    padding: 4px 10px !important;
+    text-align: left !important;
+    border-radius: var(--ui-radius-sm) !important;
+  }
+
+  body[data-screen='game'] .game-screen .bottom-dock > .dock-command .dock-actions .button .btn-key {
+    margin-left: auto !important;
+  }
+
+  body[data-screen='game'] .game-screen .bottom-dock > .dock-command .dock-actions .button .sun-mini {
+    margin-left: 2px !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-command .dock-badges {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 4px !important;
+    margin-top: auto !important;
+    flex: 0 0 auto !important;
+    font-size: 9px !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-command .sell-zone {
+    flex: 0 0 auto !important;
+    min-height: 28px !important;
+    padding: 3px 8px !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-command .sell-zone small {
+    display: none !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-play {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 5px !important;
+    min-height: 0 !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-ready {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 5px !important;
+    padding: 8px !important;
+    min-height: 0 !important;
+  }
+}
+
+/* ———————————————————— 对局内：手机横屏同构压缩 ———————————————————— */
+@media (orientation: landscape) and (max-height: 680px) and (max-width: 1400px) {
+
+  body[data-screen='game'] .game-screen {
+    --topbar-h: 52px !important;
+    --dock-h: 142px !important;
+    --shop-card-h: clamp(84px, 12vh, 108px);
+  }
+
+  body[data-screen='game'] .game-screen .game-topbar {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    height: var(--topbar-h) !important;
+    min-height: var(--topbar-h) !important;
+    max-height: var(--topbar-h) !important;
+    padding: 2px 8px !important;
+    gap: 6px !important;
+  }
+
+  body[data-screen='game'] .game-screen .topbar-center {
+    flex: 1 1 auto !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  body[data-screen='game'] .game-screen .top-player-row {
+    gap: 4px !important;
+    max-width: 100% !important;
+  }
+
+  body[data-screen='game'] .game-screen .stage-pill {
+    height: 24px !important;
+    padding: 0 6px !important;
+    gap: 4px !important;
+  }
+
+  body[data-screen='game'] .game-screen .stage-pill b { font-size: 14px !important; }
+  body[data-screen='game'] .game-screen .stage-pill em { display: none !important; }
+
+  body[data-screen='game'] .game-screen .strip-player {
+    width: 20px !important;
+    height: 20px !important;
+  }
+
+  body[data-screen='game'] .game-screen .stage-track { display: none !important; }
+
+  body[data-screen='game'] .game-screen .match-clock {
+    height: 24px !important;
+    padding: 0 7px !important;
+    gap: 5px !important;
+  }
+
+  body[data-screen='game'] .game-screen .match-clock .clock-phase { display: none !important; }
+  body[data-screen='game'] .game-screen .match-clock .clock-time { font-size: 12px !important; }
+  body[data-screen='game'] .game-screen .match-clock .clock-progress { width: 52px !important; flex: 0 0 52px !important; height: 4px !important; }
+
+  body[data-screen='game'] .game-screen .game-top-actions { gap: 3px !important; }
+  body[data-screen='game'] .game-screen .game-top-actions .icon-button {
+    width: 26px !important;
+    height: 26px !important;
+  }
+
+  body[data-screen='game'] .game-screen .game-layout {
+    top: var(--topbar-h) !important;
+    bottom: var(--dock-h) !important;
+    display: grid !important;
+    grid-template-columns: 112px minmax(0, 1fr) 122px !important;
+    gap: 4px !important;
+    padding: 0 4px !important;
+  }
+
+  body[data-screen='game'] .game-screen .left-rail {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 4px !important;
+    padding: 0 !important;
+  }
+
+  body[data-screen='game'] .game-screen .edge-item-rail {
+    flex-direction: row !important;
+    gap: 3px !important;
+  }
+
+  body[data-screen='game'] .game-screen .edge-item-rail .item-shelf {
+    padding: 3px !important;
+    gap: 2px !important;
+    max-height: 74px !important;
+  }
+
+  body[data-screen='game'] .game-screen .edge-item-rail .item-shelf-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 2px !important;
+  }
+
+  body[data-screen='game'] .game-screen .edge-item-rail .item-shelf-chip {
+    height: 22px !important;
+    border-radius: 5px !important;
+  }
+
+  body[data-screen='game'] .game-screen .edge-item-rail .item-shelf-chip .shelf-keycap {
+    font-size: 6px !important;
+    padding: 0 2px !important;
+  }
+
+  body[data-screen='game'] .game-screen .edge-level-badge {
+    flex: 0 0 34px !important;
+    width: 34px !important;
+    padding: 2px !important;
+    font-size: 6px !important;
+  }
+
+  body[data-screen='game'] .game-screen .edge-level-badge b { font-size: 11px !important; }
+
+  body[data-screen='game'] .game-screen .traits-panel {
+    padding: 4px !important;
+    gap: 2px !important;
+  }
+
+  body[data-screen='game'] .game-screen .traits-panel .panel-heading h3 { font-size: 10px !important; }
+  body[data-screen='game'] .game-screen .traits-panel .panel-count { display: none !important; }
+
+  body[data-screen='game'] .game-screen .traits-scroll { gap: 2px !important; }
+
+  body[data-screen='game'] .game-screen .traits-scroll .trait-row {
+    min-height: 20px !important;
+    padding: 1px 4px !important;
+    gap: 2px !important;
+  }
+
+  body[data-screen='game'] .game-screen .traits-scroll .trait-row .trait-glyph {
+    width: 13px !important;
+    height: 13px !important;
+    font-size: 9px !important;
+  }
+
+  body[data-screen='game'] .game-screen .traits-scroll .trait-row .trait-name-row {
+    font-size: 8px !important;
+    gap: 1px !important;
+  }
+
+  body[data-screen='game'] .game-screen .traits-scroll .trait-row .trait-name-row b { font-size: 8px !important; }
+  body[data-screen='game'] .game-screen .traits-scroll .trait-row .trait-name-row span { font-size: 7px !important; }
+
+  body[data-screen='game'] .game-screen .game-footer.bottom-dock {
+    grid-template-columns: 122px minmax(0, 1fr) 78px !important;
+    gap: 4px !important;
+    padding: 3px 4px !important;
+    height: var(--dock-h) !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-command {
+    padding: 4px !important;
+    gap: 3px !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-command .level-bank {
+    padding: 2px 4px !important;
+  }
+
+  body[data-screen='game'] .game-screen .bottom-dock > .dock-command .dock-actions .button.utility {
+    min-height: 24px !important;
+    padding: 2px 0 !important;
+    font-size: 7px !important;
+    justify-content: center !important;
+    gap: 2px !important;
+  }
+
+  body[data-screen='game'] .game-screen .bottom-dock > .dock-command .dock-actions .button .btn-key,
+  body[data-screen='game'] .game-screen .bottom-dock > .dock-command .dock-actions .button .sun-mini {
+    display: none !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-badges { display: none !important; }
+  body[data-screen='game'] .game-screen .sell-zone { display: none !important; }
+
+  body[data-screen='game'] .game-screen .bottom-dock > .dock-command .dock-econ {
+    position: absolute !important;
+    left: 50% !important;
+    top: -13px !important;
+    transform: translateX(-50%) !important;
+    margin: 0 !important;
+    width: auto !important;
+    z-index: 8 !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-command .sun-bank {
+    height: 26px !important;
+    padding: 0 9px 0 5px !important;
+    gap: 3px !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-command .sun-bank .sun-orb {
+    width: 18px !important;
+    height: 18px !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-command .sun-bank b {
+    font-size: 15px !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-command .sun-bank span,
+  body[data-screen='game'] .game-screen .dock-command .sun-bank em {
+    display: none !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-command .level-bank {
+    min-height: 0 !important;
+  }
+}
+
+/* ———————————————————— 主页：联动弈子提示 ———————————————————— */
+.title-screen .title-ribbon-row { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) !important; }
+
+.title-screen .collab-ribbon {
+  grid-column: 1 / -1 !important;
+  min-height: 52px !important;
+  height: auto !important;
+  padding: 7px 11px !important;
+  border-radius: var(--ui-radius-lg) !important;
+  border: 1px solid rgba(140, 200, 255, 0.3) !important;
+  background: linear-gradient(90deg, rgba(94, 156, 224, 0.12), rgba(48, 96, 160, 0.06), transparent), rgba(12, 24, 18, 0.72) !important;
+}
+
+.title-screen .collab-ribbon:hover {
+  transform: translateX(2px);
+  border-color: rgba(160, 214, 255, 0.5) !important;
+}
+
+.title-screen .collab-ribbon .tutorial-ribbon-icon {
+  border-color: rgba(150, 205, 255, 0.4) !important;
+  background: rgba(120, 180, 245, 0.16) !important;
+  color: #bfe0ff !important;
+}
+
+.title-screen .collab-ribbon-copy {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+  min-width: 0 !important;
+}
+
+.title-screen .collab-ribbon-copy b {
+  color: #cfe8ff !important;
+  font-size: calc(11px * var(--font-scale)) !important;
+}
+
+.title-screen .collab-ribbon-copy small {
+  color: #9db4a2 !important;
+  font-size: calc(8.5px * var(--font-scale)) !important;
+}
+
+.title-screen .collab-ribbon .tutorial-ribbon-arrow {
+  margin-left: auto !important;
+  color: #9fc3e6 !important;
+}
+
+@media (orientation: portrait) and (max-width: 900px) {
+  .title-screen .title-ribbon-row { grid-template-columns: 1fr !important; }
+  .title-screen .collab-ribbon { grid-column: auto !important; }
+}
+
+/* 设置定位高亮 */
+.settings-section.collab-setting.settings-focus-flash {
+  outline: 2px solid rgba(255, 206, 92, 0.85);
+  outline-offset: 4px;
+  animation: settings-focus-pulse 0.9s ease-in-out 2;
+}
+
+@keyframes settings-focus-pulse {
+  0%, 100% { box-shadow: 0 0 0 rgba(255, 206, 92, 0); }
+  50% { box-shadow: 0 0 34px rgba(255, 206, 92, 0.35); }
+}
+
+/* ———————————————————— 白日主题：UI 全部浅色化（场景插画保留） ———————————————————— */
+body[data-ui-theme='day'] {
+  --day-ink: #25301c;
+  --day-ink-soft: #4b573c;
+  --day-gold: #7a5a12;
+  --day-surface: linear-gradient(180deg, #faf6e9, #efe7d2);
+  --day-surface-2: linear-gradient(180deg, #f3ecd9, #e6dcc2);
+  --day-line: rgba(140, 112, 60, 0.34);
+  --day-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 6px 16px rgba(96, 76, 40, 0.12);
+}
+
+/* 主面板与容器 */
+body[data-ui-theme='day'] .game-screen :is(
+  .game-topbar, .match-clock, .stage-pill, .game-top-actions .icon-button,
+  .edge-level-badge, .edge-item-rail .item-shelf, .traits-panel,
+  .global-standings, .right-rail > section, .board-meta, .board-underbar,
+  .bottom-dock, .dock-command, .dock-play, .dock-ready,
+  .level-bank, .sun-bank, .shop-shell, .shop-head,
+  .shop-card, .shop-card .shop-info, .bench-station,
+  .sell-zone, .dock-badges > *, .free-reroll-chip, .owned-pill,
+  .shop-lock-button, .shop-hints kbd, .shop-odds,
+  .trait-row, .toast, .board-empty-hint, .legend-plate, .legend-body
+) {
+  background: var(--day-surface) !important;
+  border-color: var(--day-line) !important;
+  color: var(--day-ink) !important;
+  box-shadow: var(--day-shadow) !important;
+}
+
+body[data-ui-theme='day'] .game-screen :is(
+  .match-clock, .stage-pill, .edge-item-rail .item-shelf, .traits-panel,
+  .global-standings, .board-meta, .bottom-dock, .dock-command,
+  .dock-play, .dock-ready, .level-bank, .sun-bank, .shop-shell,
+  .shop-card, .shop-card .shop-info, .bench-station, .sell-zone
+) {
+  background: var(--day-surface-2) !important;
+}
+
+/* 暗色文字与易读性 */
+body[data-ui-theme='day'] .game-screen :is(
+  .match-clock, .stage-pill, .traits-panel, .global-standings, .board-meta,
+  .board-underbar, .bottom-dock, .dock-command, .dock-play, .dock-ready,
+  .level-bank, .sun-bank, .shop-shell, .shop-head, .shop-card,
+  .bench-station, .sell-zone, .dock-badges, .right-rail > section
+) :is(span, b, small, p, em, h2, h3, label, i, kbd, strong) {
+  color: var(--day-ink) !important;
+  text-shadow: none !important;
+}
+
+/* 需要保留的强调色（深金/深绿/警示红） */
+body[data-ui-theme='day'] .game-screen :is(.stage-pill b, .sun-bank b, .level-copy b, .shop-cost, .shop-card .shop-title b, .shop-card .shop-cost) {
+  color: var(--day-gold) !important;
+}
+
+body[data-ui-theme='day'] .game-screen :is(.trait-row .trait-name-row b, .trait-glyph, .shop-card .shop-traits b) {
+  color: #47632f !important;
+}
+
+body[data-ui-theme='day'] .game-screen :is(.shop-title, .shop-title b, .shop-title span) {
+  color: #3f4d2c !important;
+}
+
+body[data-ui-theme='day'] .game-screen :is(.shop-lock-button, .shop-hints kbd) {
+  background: #efe7d2 !important;
+  color: #4a442c !important;
+  border-color: var(--day-line) !important;
+}
+
+body[data-ui-theme='day'] .game-screen :is(.dock-actions .button.utility) {
+  background: linear-gradient(180deg, #faf6e9, #e9e0c8) !important;
+  border: 1px solid var(--day-line) !important;
+  color: #3c3a24 !important;
+  box-shadow: 0 2px 0 rgba(255, 255, 255, 0.6) inset, 0 3px 8px rgba(96, 76, 40, 0.12) !important;
+}
+
+body[data-ui-theme='day'] .game-screen :is(.dock-actions .button.utility:disabled) {
+  opacity: 0.55 !important;
+}
+
+body[data-ui-theme='day'] .game-screen :is(.bench-slot, .item-shelf-chip, .edge-key-hints kbd, .btn-key) {
+  background: #f7f1e2 !important;
+  border-color: var(--day-line) !important;
+  color: #4a442c !important;
+}
+
+body[data-ui-theme='day'] .game-screen .ready-button {
+  background: linear-gradient(180deg, #fff6d8, #f2dfa4) !important;
+  border: 1px solid rgba(150, 114, 44, 0.5) !important;
+  color: #4a3308 !important;
+  box-shadow: 0 2px 0 rgba(255, 255, 255, 0.7) inset, 0 6px 16px rgba(120, 90, 30, 0.2) !important;
+}
+
+body[data-ui-theme='day'] .game-screen .strip-player {
+  background: #f4ecd9 !important;
+  border-color: rgba(150, 118, 52, 0.45) !important;
+}
+
+body[data-ui-theme='day'] .game-screen .strip-player.is-self {
+  border-color: #b8860b !important;
+  box-shadow: 0 0 8px rgba(184, 134, 11, 0.4) !important;
+}
+
+/* 顶栏在浅色主题下用浅底，图标用深色 */
+body[data-ui-theme='day'] .game-screen .game-top-actions .icon-button {
+  color: #3f4a2c !important;
+}
+
+/* 主页与弹窗的面板同样浅色化（场景插画保留） */
+body[data-ui-theme='day'] :is(
+  .site-top, .network-ribbon, .title-meta span, .player-chip,
+  .mode-card, .campaign-ribbon, .tutorial-ribbon, .collab-ribbon,
+  .mode-heading, .eyebrow, .title-intro, .logo-tagline,
+  .modal-card, .settings-section, .settings-card, .augment-choice,
+  .result-card, .history-modal, .match-summary, .toast
+) {
+  background: var(--day-surface) !important;
+  border-color: var(--day-line) !important;
+  color: var(--day-ink) !important;
+  box-shadow: var(--day-shadow) !important;
+}
+
+body[data-ui-theme='day'] :is(
+  .site-top, .network-ribbon, .title-meta span, .player-chip,
+  .mode-card, .campaign-ribbon, .tutorial-ribbon, .collab-ribbon,
+  .mode-heading, .eyebrow, .title-intro, .logo-tagline,
+  .modal-card, .settings-section, .settings-card, .augment-choice,
+  .result-card, .history-modal, .match-summary
+) :is(span, b, small, p, em, h2, h3, label, strong) {
+  color: var(--day-ink) !important;
+  text-shadow: none !important;
+}
+
+body[data-ui-theme='day'] :is(.mode-card, .campaign-ribbon, .tutorial-ribbon, .collab-ribbon, .network-ribbon) {
+  background: var(--day-surface-2) !important;
+}
+
+body[data-ui-theme='day'] :is(.mode-card .mode-arrow, .tutorial-ribbon-arrow, .collab-ribbon .tutorial-ribbon-arrow) {
+  color: #5a6a44 !important;
+}
+
+body[data-ui-theme='day'] .title-screen :is(.title-meta span, .player-chip) {
+  background: #f4eedd !important;
+  color: #3c4a2c !important;
+  border: 1px solid var(--day-line) !important;
+}
+
+body[data-ui-theme='day'] .title-screen .collab-ribbon {
+  border-color: rgba(86, 138, 196, 0.4) !important;
+  background: linear-gradient(90deg, rgba(196, 224, 248, 0.55), rgba(222, 238, 252, 0.35)), #f4eedd !important;
+}
+
+body[data-ui-theme='day'] .title-screen .collab-ribbon :is(b, small) {
+  color: #2c3d52 !important;
+}
+
+body[data-ui-theme='day'] .title-screen :is(.title-ribbon-row, .mode-heading, .eyebrow) :is(b, span, em, small) {
+  color: #3d4a2e !important;
+}
+
+/* 卡片内的深色信息带在浅色主题下改为浅色 */
+body[data-ui-theme='day'] .shop-card :is(.shop-info, .shop-info-b, .shop-traits, .shop-role) {
+  background: transparent !important;
+  color: #3c4a2c !important;
+}
+
+.mobile-day-surface {
+  /* 占位：方便后续扩展 */
+}
+
+
+/* —— 白日主题补充：右侧野怪/侦察面板、棋盘外框、弹窗遮罩 —— */
+body[data-ui-theme='day'] .game-screen :is(.wave-panel, .wave-units, .wave-reward, .scout-panel, .right-scroll > * > .wave-panel) {
+  background: var(--day-surface) !important;
+  border-color: var(--day-line) !important;
+  color: var(--day-ink) !important;
+  box-shadow: var(--day-shadow) !important;
+}
+
+body[data-ui-theme='day'] .game-screen :is(.wave-panel, .wave-units, .wave-reward) :is(span, b, small, p, em, h3) {
+  color: var(--day-ink) !important;
+  text-shadow: none !important;
+}
+
+body[data-ui-theme='day'] .game-screen :is(.wave-panel .wave-units) {
+  background: linear-gradient(180deg, #f7f1e2, #e9e0c8) !important;
+  border: 1px solid var(--day-line) !important;
+}
+
+body[data-ui-theme='day'] .game-screen .wave-reward {
+  background: linear-gradient(90deg, rgba(214, 176, 96, 0.28), transparent) !important;
+}
+
+body[data-ui-theme='day'] .game-screen :is(.wave-panel, .wave-hero, .wave-units) :is(.wave-rank, .wave-count, .wave-chip) {
+  color: var(--day-gold) !important;
+}
+
+/* 棋盘外框：日间改成暖金木框，避免一大块深色 */
+body[data-ui-theme='day'] .game-screen :is(.board-frame, .board-shell) {
+  background: linear-gradient(180deg, #f7efd9, #e2d3b0) !important;
+  border: 1px solid rgba(140, 106, 44, 0.4) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 12px 28px rgba(96, 76, 40, 0.18) !important;
+}
+
+/* 弹窗遮罩：日间改为暖色薄纱 */
+body[data-ui-theme='day'] .modal-backdrop {
+  background: rgba(244, 236, 214, 0.62) !important;
+  backdrop-filter: blur(2px) saturate(1.05) !important;
+}
+
+/* 侦察面板与棋盘提示条 */
+body[data-ui-theme='day'] .game-screen :is(.board-empty-hint, .board-underbar, .legend-plate, .legend-body) {
+  background: var(--day-surface) !important;
+  border-color: var(--day-line) !important;
+  color: var(--day-ink) !important;
+  box-shadow: var(--day-shadow) !important;
+}
+
+body[data-ui-theme='day'] .game-screen :is(.board-empty-hint, .legend-plate, .legend-body) :is(b, span, small, p, em) {
+  color: var(--day-ink) !important;
+}
+
+body[data-ui-theme='day'] .game-screen :is(.steam-toast, .toast) {
+  background: #f7f1e2 !important;
+  color: #3c4a2c !important;
+  border: 1px solid var(--day-line) !important;
+  box-shadow: var(--day-shadow) !important;
+}
+
+
+/* —— 手机：金币座相对 dock 居中（覆盖前序 position:relative） —— */
+@media (orientation: landscape) and (max-height: 680px) and (max-width: 1400px) {
+  body[data-screen='game'] .game-screen .bottom-dock > .dock-command {
+    position: static !important;
+  }
+}
+
+/* —— 白日主题补充：排行行 / 装备栏底色 / 准备区文字 —— */
+body[data-ui-theme='day'] .game-screen .item-shelf,
+body[data-ui-theme='day'] .game-screen .edge-item-rail .item-shelf,
+body[data-ui-theme='day'] .game-screen .traits-panel,
+body[data-ui-theme='day'] .game-screen .shop-shell,
+body[data-ui-theme='day'] .game-screen .bench-station,
+body[data-ui-theme='day'] .game-screen .global-standings {
+  background-color: #f3ecd9 !important;
+}
+
+body[data-ui-theme='day'] .game-screen :is(.standing-row, .standing-row.is-self, .standing-row.is-eliminated) {
+  background: linear-gradient(90deg, rgba(120, 96, 52, 0.10), transparent 70%) !important;
+  border: 1px solid rgba(140, 112, 60, 0.22) !important;
+  border-radius: var(--ui-radius-sm) !important;
+  color: var(--day-ink) !important;
+}
+
+body[data-ui-theme='day'] .game-screen .standing-row.is-self {
+  background: linear-gradient(90deg, rgba(122, 90, 18, 0.18), rgba(122, 90, 18, 0.06)) !important;
+  border-color: rgba(122, 90, 18, 0.45) !important;
+}
+
+body[data-ui-theme='day'] .game-screen .standing-row :is(span, b, small, em, i) {
+  color: var(--day-ink) !important;
+  text-shadow: none !important;
+}
+
+body[data-ui-theme='day'] .game-screen .standing-row :is(.standing-hp, .standing-sub b) {
+  color: var(--day-gold) !important;
+}
+
+body[data-ui-theme='day'] .game-screen :is(.dock-ready, .wave-panel) :is(span, b, small, em, h2, h3) {
+  color: var(--day-ink) !important;
+}
+
+body[data-ui-theme='day'] .game-screen .dock-ready .ready-button {
+  color: #4a3308 !important;
+}
+
+
+/* —— 白日主题最终兜底：显式浅色底色 + 深色文字（对比度与旧检查兼容） —— */
+body[data-ui-theme='day'] .game-screen :is(
+  .game-topbar, .match-clock, .stage-pill, .traits-panel, .log-panel,
+  .global-standings, .right-rail > section, .wave-panel, .board-meta,
+  .board-underbar, .bottom-dock, .dock-command, .dock-play, .dock-ready,
+  .level-bank, .sun-bank, .shop-shell, .shop-head, .shop-card,
+  .shop-card .shop-info, .bench-station, .sell-zone, .dock-badges > *,
+  .edge-item-rail .item-shelf, .item-shelf, .edge-level-badge,
+  .board-empty-hint, .legend-plate, .legend-body, .toast
+) {
+  background-color: #f3ecd9 !important;
+}
+
+body[data-ui-theme='day'] .game-screen :is(
+  .shop-info b, .shop-traits, .shop-role, .shop-title b, .shop-title span,
+  .shop-odds span, .trait-row p, .trait-row .trait-name-row b,
+  .trait-row .trait-name-row span, .panel-kicker, .panel-count,
+  .panel-heading h3, .standing-name, .standing-sub b, .standing-sub span,
+  .opp-b, .opponent-kicker, .board-meta-center, .board-count b,
+  .board-count span, .board-underbar span, .bench-rail-label span,
+  .bench-rail-label small, .ready-caption b, .ready-vitals span,
+  .ready-note, .level-copy span, .level-copy b, .sun-bank b,
+  .sun-bank span, .streak-bank, .dock-interest, .sell-zone span,
+  .sell-zone small, .clock-time, .clock-phase, .clock-note,
+  .dock-actions .button.utility, .game-top-actions .icon-button
+) {
+  color: #3c4a2c !important;
+  text-shadow: none !important;
+}
+
+body[data-ui-theme='day'] .game-screen :is(
+  .shop-cost, .sun-bank b, .level-copy b, .shop-title b
+) {
+  color: #7a5a12 !important;
+}
+
+body[data-ui-theme='day'] .game-screen :is(.dock-actions .button.utility) {
+  background-color: #f7f1e2 !important;
+}
+
+body[data-ui-theme='day'] .game-screen .shop-card :is(.shop-info, .shop-info b, .shop-traits, .shop-role) {
+  color: #3c4a2c !important;
+}
+
+body[data-ui-theme='day'] .game-screen .trait-row .trait-glyph {
+  color: #47632f !important;
+}
+
+
+body[data-ui-theme='day'] .game-screen .traits-scroll .trait-row .trait-name-row b,
+body[data-ui-theme='day'] .game-screen .traits-scroll .trait-row.is-active .trait-name-row b,
+body[data-ui-theme='day'] .game-screen .traits-scroll .trait-row.is-inactive .trait-name-row b {
+  color: #2f3a22 !important;
+}
+
+body[data-ui-theme='day'] .game-screen .traits-scroll .trait-row .trait-name-row span,
+body[data-ui-theme='day'] .game-screen .traits-scroll .trait-row.is-active .trait-name-row span {
+  color: #56603f !important;
+}
+
+body[data-ui-theme='day'] .game-screen .traits-scroll .trait-row p,
+body[data-ui-theme='day'] .game-screen .traits-scroll .trait-row .trait-glyph {
+  color: #3c4a2c !important;
+}
+
+/* 白日主题：阳光/等级/费用保持深金色（最高优先级） */
+body[data-ui-theme='day'] .game-screen .sun-bank b,
+body[data-ui-theme='day'] .game-screen .level-copy b,
+body[data-ui-theme='day'] .game-screen .shop-cost,
+body[data-ui-theme='day'] .game-screen .shop-title b {
+  color: #7a5a12 !important;
+}
+
+body[data-ui-theme='day'] .game-screen .bottom-dock .dock-command .sun-bank b,
+body[data-ui-theme='day'] .game-screen .bottom-dock .dock-command .level-bank .level-copy b,
+body[data-ui-theme='day'] .game-screen .dock-play .shop-shell .shop-title b,
+body[data-ui-theme='day'] .game-screen .shop-card .shop-cost {
+  color: #6b4c0c !important;
+}
+
+
+/* —— 羁绊停留展开详情 —— */
+.trait-float-tip {
+  position: fixed;
+  z-index: 200;
+  width: 210px;
+  padding: 8px 10px;
+  border-radius: var(--ui-radius-md);
+  background: linear-gradient(180deg, rgba(22, 36, 26, 0.98), rgba(8, 15, 10, 0.99)), #0a110c;
+  border: 1px solid rgba(226, 202, 140, 0.5);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5);
+  color: #efe3c2;
+  font-size: 11px;
+  line-height: 1.6;
+  pointer-events: none;
+  animation: trait-tip-in 0.14s ease-out both;
+}
+
+.trait-float-tip b {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 12px;
+  color: #ffe3a4;
+}
+
+.trait-float-tip b span {
+  padding: 0 5px;
+  border-radius: 5px;
+  background: rgba(255, 211, 92, 0.16);
+  color: #ffd35c;
+  font-size: 10px;
+}
+
+.trait-float-tip .trait-float-pips {
+  display: flex;
+  gap: 4px;
+  margin: 5px 0 4px;
+}
+
+.trait-float-tip .trait-float-pips i {
+  width: 18px;
+  height: 4px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.trait-float-tip .trait-float-pips i.lit {
+  background: linear-gradient(90deg, #ffd35c, #ffe9a8);
+}
+
+.trait-float-tip p {
+  margin: 0;
+  color: #c9d3b4;
+}
+
+@keyframes trait-tip-in {
+  from { opacity: 0; transform: translateY(3px); }
+  to { opacity: 1; transform: none; }
+}
+
+body[data-ui-theme='day'] .trait-float-tip {
+  background: linear-gradient(180deg, #faf6e9, #e9e0c8) !important;
+  border-color: rgba(140, 112, 60, 0.4) !important;
+  box-shadow: 0 12px 26px rgba(96, 76, 40, 0.22) !important;
+  color: #2f3a22 !important;
+}
+
+body[data-ui-theme='day'] .trait-float-tip b { color: #7a5a12 !important; }
+body[data-ui-theme='day'] .trait-float-tip b span { background: rgba(122, 90, 18, 0.14) !important; color: #7a5a12 !important; }
+body[data-ui-theme='day'] .trait-float-tip p { color: #3c4a2c !important; }
+body[data-ui-theme='day'] .trait-float-tip .trait-float-pips i { background: rgba(120, 96, 52, 0.2) !important; }
+body[data-ui-theme='day'] .trait-float-tip .trait-float-pips i.lit { background: linear-gradient(90deg, #b8860b, #d8a83a) !important; }
+
+/* —— 手机：进一步压缩两侧，放大棋盘 —— */
+@media (orientation: landscape) and (max-height: 680px) and (max-width: 1400px) {
+  body[data-screen='game'] .game-screen .game-layout {
+    grid-template-columns: 104px minmax(0, 1fr) 116px !important;
+  }
+}
+
+
+/* ============================================================
+   弈子生命值：参照参考图的 TFT 常驻血条
+   · 棋盘/备战席弈子：模型下方常驻绿色分段血条，敌方为红色。
+   · 战斗中：加粗血条 + 分段刻线 + 白色护盾覆盖 + 受伤残影回落。
+   ============================================================ */
+.unit-token .token-hpbar {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: 25px;
+  z-index: 6;
+  height: 6px;
+  border-radius: 99px;
+  background: rgba(4, 10, 6, 0.86);
+  border: 1px solid rgba(0, 0, 0, 0.5);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 1px 2px rgba(0, 0, 0, 0.4);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.unit-token .token-hpbar i {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #3f8f33, #7ed36a 58%, #c2f79a);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.unit-token.enemy-token .token-hpbar i {
+  background: linear-gradient(90deg, #a3352c, #e8695a 58%, #ffb4a0);
+}
+
+.unit-token .token-hpbar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(90deg, transparent 0 calc(20% - 1px), rgba(0, 0, 0, 0.22) calc(20% - 1px) 20%);
+  pointer-events: none;
+}
+
+.battle-unit-bar {
+  width: 88% !important;
+  height: 7px !important;
+  margin: -5px auto 2px !important;
+  border-radius: 99px !important;
+  background: linear-gradient(180deg, rgba(6, 14, 8, 0.95), rgba(4, 10, 6, 0.82)) !important;
+  border: 1px solid rgba(0, 0, 0, 0.55) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 1px 3px rgba(0, 0, 0, 0.45) !important;
+  overflow: hidden !important;
+}
+
+.battle-unit-bar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  background: repeating-linear-gradient(90deg, transparent 0 calc(20% - 1px), rgba(0, 0, 0, 0.26) calc(20% - 1px) 20%);
+  pointer-events: none;
+}
+
+.battle-unit-bar .hp-ghost {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  z-index: 1;
+  border-radius: inherit;
+  background: linear-gradient(90deg, rgba(255, 226, 150, 0.72), rgba(255, 244, 200, 0.55));
+}
+
+.battle-unit-bar .hp-fill {
+  z-index: 2;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32);
+}
+
+.battle-unit-bar .shield-fill {
+  z-index: 3;
+  opacity: 0.92;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+.battle-team-b .battle-unit-bar .hp-fill {
+  background: linear-gradient(90deg, #9c3c3c, #e8695a 58%, #ffb4a0) !important;
+}
+
+.battle-unit:hover .battle-unit-bar {
+  height: 8px !important;
+  filter: brightness(1.08);
+}
+
+/* 白日主题：血条框保持深色以保证对比度（属于数据可视化，不参与浅色化） */
+body[data-ui-theme='day'] .unit-token .token-hpbar,
+body[data-ui-theme='day'] .battle-unit-bar {
+  background: rgba(26, 34, 22, 0.9) !important;
+  border-color: rgba(40, 48, 30, 0.6) !important;
+}
+
+/* 联动提示圆角：优先级高于通用 12px 规则 */
+.title-screen .title-ribbon-row .collab-ribbon {
+  border-radius: var(--ui-radius-lg) !important;
+}
+
+
+/* 白日主题：装备栏卡片与排行行强制浅色（最高优先级） */
+body[data-ui-theme='day'] .game-screen .left-rail .edge-item-rail .item-shelf.is-edge,
+body[data-ui-theme='day'] .game-screen .left-rail .edge-item-rail .item-shelf {
+  background: linear-gradient(180deg, #faf6e9, #efe7d2) !important;
+  background-color: #f3ecd9 !important;
+  border-color: rgba(140, 112, 60, 0.34) !important;
+}
+
+body[data-ui-theme='day'] .game-screen .right-rail .standings-list .standing-row,
+body[data-ui-theme='day'] .game-screen .right-rail .standings-list .standing-row.is-self,
+body[data-ui-theme='day'] .game-screen .right-rail .standings-list .standing-row.is-out {
+  background: linear-gradient(90deg, rgba(120, 96, 52, 0.10), transparent 72%) !important;
+  background-color: #f7f1e2 !important;
+  border-color: rgba(140, 112, 60, 0.24) !important;
+}
+
+body[data-ui-theme='day'] .game-screen .right-rail .standings-list .standing-row.is-self {
+  background: linear-gradient(90deg, rgba(122, 90, 18, 0.16), rgba(122, 90, 18, 0.04)) !important;
+  background-color: #f1e6cf !important;
+  border-color: rgba(122, 90, 18, 0.42) !important;
+}
+
+
+/* —— 白日主题：战斗界面 UI 面板同样浅色化（战场背景保留） —— */
+body[data-ui-theme='day'] .battle-screen :is(
+  .battle-header, .battle-footer, .fighter-panel, .battle-global-roster,
+  .battle-global-equipment, .battle-clock, .battle-victory-banner,
+  .battle-stats-panel, .battle-intro, .battle-round-recap
+) {
+  background: linear-gradient(180deg, #faf6e9, #efe7d2) !important;
+  background-color: #f3ecd9 !important;
+  border-color: rgba(140, 112, 60, 0.34) !important;
+  color: #2f3a22 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 6px 18px rgba(96, 76, 40, 0.14) !important;
+}
+
+body[data-ui-theme='day'] .battle-screen :is(
+  .battle-header, .battle-footer, .fighter-panel, .battle-global-roster,
+  .battle-global-equipment, .battle-clock, .battle-victory-banner,
+  .battle-stats-panel, .battle-round-recap
+) :is(span, b, small, p, em, h2, h3, label, strong) {
+  color: #2f3a22 !important;
+  text-shadow: none !important;
+}
+
+/* 白日主题：商店卡上的「已上阵/已持有」徽章保持深字浅底可读 */
+body[data-ui-theme='day'] .game-screen .shop-card .shop-on-board,
+body[data-ui-theme='day'] .game-screen .shop-card .owned-pill {
+  /* 不透明浅金底，避免半透明渐变被对比度审计误判为深底 */
+  background: linear-gradient(90deg, #f8eecd, #eddfba) !important;
+  color: #3c4a2c !important;
+  border: 1px solid rgba(122, 90, 18, 0.42) !important;
+  text-shadow: none !important;
+}
+
+body[data-ui-theme='day'] .game-screen .bottom-dock .dock-command .sell-zone,
+body[data-ui-theme='day'] .game-screen .bottom-dock .sell-zone {
+  background: linear-gradient(180deg, #f7f1e2, #ece3cd) !important;
+  background-color: #f3ecd9 !important;
+  border-color: rgba(140, 112, 60, 0.32) !important;
+  color: #3c4a2c !important;
+}
+
+body[data-ui-theme='day'] .game-screen .bottom-dock .sell-zone :is(span, small) {
+  color: #3c4a2c !important;
+}
+
+/* 白日主题：数值/标签颜色不做过渡，切换即到位，避免中间帧发灰 */
+body[data-ui-theme='day'] .game-screen :is(
+  .sun-bank b, .level-copy b, .level-copy span, .shop-cost, .shop-title b,
+  .shop-title span, .shop-info b, .shop-traits, .shop-role, .shop-odds span,
+  .standing-name, .standing-sub b, .trait-row .trait-name-row b,
+  .trait-row .trait-name-row span, .clock-time, .clock-phase,
+  .dock-actions .button.utility, .bench-rail-label span, .bench-rail-label small
+) {
+  transition: none !important;
+}
+
+/* 白日主题：商店徽章/标签不做颜色过渡，切换立即到位 */
+body[data-ui-theme='day'] .game-screen :is(
+  .owned-pill, .shop-on-board, .shop-lock-button, .shop-hints kbd,
+  .free-reroll-chip, .dock-badges > *, .sell-zone span, .sell-zone small,
+  .ready-caption b, .ready-vitals span, .ready-note, .shop-info b, .shop-traits
+) {
+  transition: none !important;
+}
+
+/* 弹窗入场/退场由 JS WAAPI 负责（从触发元素展开/收回），禁用旧 CSS 动画避免双动画。 */
+.modal-panel { animation: none !important; }
+.modal-backdrop { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .modal-panel, .modal-backdrop { animation: none !important; }
+}
+body[data-motion-quality='performance'] .modal-panel,
+body[data-motion-quality='performance'] .modal-backdrop { animation: none !important; }
+
+/* 浮层入场/退场由 JS WAAPI 负责（从锚点展开/收回），禁用旧 CSS 动画。 */
+#tooltip-root .unit-tooltip-card,
+#tooltip-root .item-tooltip-card { animation: none !important; will-change: transform; }
+@media (prefers-reduced-motion: reduce) {
+  #tooltip-root .unit-tooltip-card,
+  #tooltip-root .item-tooltip-card { animation: none !important; }
+}
+body[data-motion-quality='performance'] #tooltip-root .unit-tooltip-card,
+body[data-motion-quality='performance'] #tooltip-root .item-tooltip-card { animation: none !important; }
+
+/* 浮层限高：窄屏/低屏下内部滚动，避免超出视口 */
+#tooltip-root .unit-tooltip-card,
+#tooltip-root .item-tooltip-card {
+  max-height: calc(100vh - 28px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* 名次变化强调：数字节点可缩放（不改变布局与字号） */
+.game-screen .standing-rank,
+.result-screen .result-rank {
+  display: inline-block;
+  transform-origin: center;
+  will-change: transform;
+}
+
+/* ============================================================
+   拖拽落子：跟手 ghost + 落位 FLIP
+   · ghost 仅 transform 定位（translate/rotate/scale），不触发布局。
+   · is-flip-moving：FLIP 期间提升层级，结束后移除。
+   ============================================================ */
+.drag-ghost {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 900;
+  pointer-events: none;
+  transform: translate(-50%, -50%) rotate(-4deg) scale(0.82);
+  transform-origin: center;
+  opacity: 0.96;
+  filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.5));
+  will-change: left, top;
+  transition: none !important;
+}
+
+.drag-ghost .drag-ghost-inner {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+}
+
+.drag-ghost .drag-ghost-inner svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.unit-token.is-dragging {
+  opacity: 0.35 !important;
+  filter: grayscale(0.2);
+}
+
+.unit-token.is-flip-moving {
+  z-index: 7;
+  filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.35));
+}
+
+/* 由 FLIP 接管的落子不叠加原地弹入动画 */
+.unit-token.placed.is-flip-moving {
+  animation: none !important;
+}
+
+
+/* ============================================================
+   端游/平板并列式对局 HUD（商店固定底部整行）
+   - 顶部只保留回合信息 + 计时（头像条已移除，玩家信息在右侧列表）
+   - 底部四段：备战席 / 经济栏 / 商店 / 装备栏
+   - 装备栏双形态：桌面=底部固定整条；平板/手机=左栏与羁绊并列
+   ============================================================ */
+
+/* —— 桌面：底部行式 dock —— */
+@media (min-width: 1101px) and (min-height: 761px) {
+  body[data-screen='game'] .game-screen {
+    --dock-h: 302px !important;
+  }
+
+  body[data-screen='game'] .game-screen .game-footer.bottom-dock {
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    top: auto !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: auto auto auto !important;
+    gap: 6px !important;
+    padding: 6px 16px 68px !important;
+    height: auto !important;
+    min-height: 0 !important;
+    z-index: 9 !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-play {
+    display: contents !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-bench-row {
+    grid-row: 1 !important;
+    display: flex !important;
+    width: 100% !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-bench-row .bench-station {
+    width: 100% !important;
+    padding: 5px 10px 6px !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-bench-row .bench {
+    display: grid !important;
+    grid-template-columns: repeat(9, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-bench-row .bench-slot {
+    height: 54px !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-command {
+    grid-row: 2 !important;
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 8px !important;
+    padding: 6px 10px !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-play .shop-shell {
+    grid-row: 3 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    padding: 6px 10px !important;
+  }
+
+  body[data-screen='game'] .game-screen .shop-row {
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+
+  body[data-screen='game'] .game-screen .shop-row .shop-card {
+    height: 100px !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-command .dock-econ {
+    position: static !important;
+    left: auto !important;
+    top: auto !important;
+    transform: none !important;
+    margin: 0 !important;
+    width: auto !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-command .level-bank {
+    margin: 0 !important;
+    width: 176px !important;
+    flex: 0 0 176px !important;
+    padding: 4px 8px !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-command .sun-bank {
+    height: 40px !important;
+    padding: 4px 14px 4px 8px !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-command .sun-bank .sun-orb {
+    width: 28px !important;
+    height: 28px !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-command .sun-bank b {
+    font-size: 20px !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-command .sun-bank span,
+  body[data-screen='game'] .game-screen .dock-command .sun-bank em {
+    display: inline !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-command .dock-actions {
+    display: flex !important;
+    flex-direction: row !important;
+    gap: 6px !important;
+    flex: 0 0 auto !important;
+    width: auto !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-command .dock-actions .button.utility {
+    width: auto !important;
+    min-height: 38px !important;
+    padding: 4px 12px !important;
+    justify-content: center !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-command .dock-actions .button .btn-key,
+  body[data-screen='game'] .game-screen .dock-command .dock-actions .button .sun-mini {
+    margin-left: 0 !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-command .shop-lock-button {
+    flex: 0 0 auto !important;
+    min-height: 38px !important;
+    padding: 4px 12px !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-command .dock-badges {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    gap: 6px !important;
+    margin: 0 !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-command .sell-zone {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    min-height: 38px !important;
+    padding: 4px 10px !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-command .sell-zone small {
+    display: none !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-command .dock-ready {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 8px !important;
+    margin-left: auto !important;
+    padding: 4px 10px !important;
+    min-height: 0 !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-ready .ready-caption {
+    display: none !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-ready .ready-vitals {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0 !important;
+    font-size: 9px !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-ready .ready-note {
+    display: none !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-ready .ready-button {
+    min-height: 40px !important;
+    padding: 6px 16px !important;
+    white-space: nowrap !important;
+  }
+
+  /* 左栏只剩羁绊面板 */
+  body[data-screen='game'] .game-screen .game-layout {
+    grid-template-columns: 200px minmax(0, 1fr) 240px !important;
+  }
+
+  body[data-screen='game'] .game-screen .left-rail {
+    flex-direction: column !important;
+  }
+
+  body[data-screen='game'] .game-screen .left-rail .edge-item-rail {
+    position: fixed !important;
+    left: 16px !important;
+    right: 16px !important;
+    bottom: 6px !important;
+    width: auto !important;
+    height: 54px !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 8px !important;
+    padding: 4px 8px !important;
+    z-index: 12 !important;
+    border-radius: var(--ui-radius-md) !important;
+    background: linear-gradient(180deg, rgba(25, 39, 29, 0.97), rgba(9, 16, 11, 0.99)), #0a110c !important;
+    border: 1px solid rgba(224, 200, 140, 0.42) !important;
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.4) !important;
+  }
+
+  body[data-screen='game'] .game-screen .left-rail .edge-item-rail .item-shelf {
+    flex: 1 1 auto !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    max-height: none !important;
+    min-height: 0 !important;
+    box-shadow: none !important;
+  }
+
+  body[data-screen='game'] .game-screen .left-rail .edge-item-rail .item-shelf-label {
+    display: none !important;
+  }
+
+  body[data-screen='game'] .game-screen .left-rail .edge-item-rail .item-shelf-list {
+    display: grid !important;
+    grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+    gap: 4px !important;
+    width: 100% !important;
+    overflow: hidden !important;
+  }
+
+  body[data-screen='game'] .game-screen .left-rail .edge-item-rail .item-shelf-chip {
+    width: 100% !important;
+    height: 38px !important;
+    min-width: 0 !important;
+  }
+
+  body[data-screen='game'] .game-screen .left-rail .edge-item-rail .edge-level-badge {
+    flex: 0 0 46px !important;
+    width: 46px !important;
+    height: 44px !important;
+    padding: 2px !important;
+  }
+
+  body[data-screen='game'] .game-screen .left-rail .edge-item-rail .edge-key-hints {
+    display: none !important;
+  }
+
+  /* 左侧羁绊面板占满 */
+  body[data-screen='game'] .game-screen .left-rail .left-rail-panels {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+
+  body[data-screen='game'] .game-screen .left-rail .traits-panel {
+    flex: 1 1 auto !important;
+    max-height: none !important;
+  }
+}
+
+/* —— 平板/手机：装备栏回到左栏，与羁绊并列（dock 只留三行） —— */
+@media (max-width: 1100px), (max-height: 760px) {
+  body[data-screen='game'] .game-screen {
+    --dock-h: 268px !important;
+  }
+
+  body[data-screen='game'] .game-screen .game-footer.bottom-dock {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: auto auto auto !important;
+    gap: 5px !important;
+    padding: 5px 10px 8px !important;
+    height: auto !important;
+    min-height: 0 !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-play {
+    display: contents !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-bench-row {
+    grid-row: 1 !important;
+    width: 100% !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-bench-row .bench {
+    display: grid !important;
+    grid-template-columns: repeat(9, minmax(0, 1fr)) !important;
+    gap: 5px !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-bench-row .bench-slot {
+    height: 50px !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-command {
+    grid-row: 2 !important;
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 6px !important;
+    padding: 5px 8px !important;
+    overflow-x: auto !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-play .shop-shell {
+    grid-row: 3 !important;
+    width: 100% !important;
+  }
+
+  body[data-screen='game'] .game-screen .shop-row {
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+  }
+
+  body[data-screen='game'] .game-screen .shop-row .shop-card {
+    height: 86px !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-command .dock-econ {
+    position: static !important;
+    transform: none !important;
+    margin: 0 !important;
+    width: auto !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-command .level-bank {
+    flex: 0 0 140px !important;
+    width: 140px !important;
+    margin: 0 !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-command .sun-bank {
+    height: 34px !important;
+    padding: 2px 10px 2px 6px !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-command .dock-actions {
+    display: flex !important;
+    flex-direction: row !important;
+    gap: 4px !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-command .dock-actions .button.utility {
+    min-height: 34px !important;
+    padding: 3px 8px !important;
+    width: auto !important;
+    font-size: 10px !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-command .dock-badges {
+    display: none !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-command .sell-zone {
+    min-height: 34px !important;
+    padding: 3px 8px !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-command .sell-zone small {
+    display: none !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-command .dock-ready {
+    margin-left: auto !important;
+    flex-direction: row !important;
+    padding: 2px 6px !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-ready .ready-caption,
+  body[data-screen='game'] .game-screen .dock-ready .ready-note {
+    display: none !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-ready .ready-button {
+    min-height: 34px !important;
+    padding: 4px 10px !important;
+    font-size: 11px !important;
+  }
+
+  /* 左栏：羁绊 + 装备并列 */
+  body[data-screen='game'] .game-screen .left-rail {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: stretch !important;
+    gap: 5px !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+  }
+
+  body[data-screen='game'] .game-screen .left-rail .left-rail-panels {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    min-height: 0 !important;
+  }
+
+  body[data-screen='game'] .game-screen .left-rail .traits-panel {
+    flex: 1 1 auto !important;
+    max-height: none !important;
+  }
+
+  body[data-screen='game'] .game-screen .left-rail .edge-item-rail {
+    position: static !important;
+    flex: 0 0 64px !important;
+    width: 64px !important;
+    height: auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 4px !important;
+    padding: 4px !important;
+    border-radius: var(--ui-radius-md) !important;
+    background: linear-gradient(180deg, rgba(25, 39, 29, 0.95), rgba(10, 17, 12, 0.98)), #0a110c !important;
+    border: 1px solid rgba(224, 200, 140, 0.36) !important;
+    overflow: hidden !important;
+  }
+
+  body[data-screen='game'] .game-screen .left-rail .edge-item-rail .item-shelf {
+    flex: 1 1 auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    max-height: none !important;
+    min-height: 0 !important;
+    box-shadow: none !important;
+  }
+
+  body[data-screen='game'] .game-screen .left-rail .edge-item-rail .item-shelf-label {
+    display: none !important;
+  }
+
+  body[data-screen='game'] .game-screen .left-rail .edge-item-rail .item-shelf-list {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 3px !important;
+    overflow-y: auto !important;
+    scrollbar-width: none !important;
+    align-content: start !important;
+    width: 100% !important;
+  }
+
+  body[data-screen='game'] .game-screen .left-rail .edge-item-rail .item-shelf-chip {
+    height: 24px !important;
+    width: 100% !important;
+  }
+
+  body[data-screen='game'] .game-screen .left-rail .edge-item-rail .edge-level-badge {
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    height: 28px !important;
+    padding: 1px !important;
+    font-size: 7px !important;
+  }
+
+  body[data-screen='game'] .game-screen .left-rail .edge-item-rail .edge-level-badge b {
+    font-size: 11px !important;
+  }
+
+  body[data-screen='game'] .game-screen .left-rail .edge-item-rail .edge-key-hints {
+    display: none !important;
+  }
+}
+
+/* —— 手机横屏：更紧凑的同构三行 —— */
+@media (orientation: landscape) and (max-height: 680px) and (max-width: 1400px) {
+  body[data-screen='game'] .game-screen {
+    --dock-h: 196px !important;
+  }
+
+  body[data-screen='game'] .game-screen .game-footer.bottom-dock {
+    grid-template-rows: auto auto auto !important;
+    gap: 3px !important;
+    padding: 2px 4px 4px !important;
+    height: var(--dock-h) !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-bench-row .bench {
+    gap: 3px !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-bench-row .bench-slot {
+    height: 40px !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-bench-row .bench-station {
+    padding: 2px 5px !important;
+  }
+
+  body[data-screen='game'] .game-screen .bench-rail-label small {
+    display: none !important;
+  }
+
+  body[data-screen='game'] .game-screen .shop-row .shop-card {
+    height: 66px !important;
+  }
+
+  body[data-screen='game'] .game-screen .shop-shell {
+    padding: 3px 5px !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-command {
+    padding: 2px 4px !important;
+    gap: 4px !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-command .level-bank {
+    flex: 0 0 92px !important;
+    width: 92px !important;
+    padding: 2px 4px !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-command .sun-bank {
+    height: 28px !important;
+    padding: 1px 8px 1px 4px !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-command .sun-bank .sun-orb {
+    width: 18px !important;
+    height: 18px !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-command .sun-bank b {
+    font-size: 14px !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-command .dock-actions .button.utility {
+    min-height: 26px !important;
+    padding: 1px 6px !important;
+    font-size: 8px !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-command .dock-actions .button .btn-key,
+  body[data-screen='game'] .game-screen .dock-command .dock-actions .button .sun-mini {
+    display: none !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-command .shop-lock-button {
+    min-height: 26px !important;
+    padding: 1px 6px !important;
+    font-size: 8px !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-command .sell-zone {
+    min-height: 26px !important;
+    padding: 1px 6px !important;
+    font-size: 8px !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-command .sell-zone small {
+    display: none !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-ready .ready-vitals {
+    display: none !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-ready .ready-button {
+    min-height: 28px !important;
+    padding: 2px 8px !important;
+    font-size: 9px !important;
+  }
+
+  body[data-screen='game'] .game-screen .left-rail .edge-item-rail {
+    flex: 0 0 44px !important;
+    width: 44px !important;
+    padding: 2px !important;
+  }
+
+  body[data-screen='game'] .game-screen .left-rail .edge-item-rail .item-shelf-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 2px !important;
+  }
+
+  body[data-screen='game'] .game-screen .left-rail .edge-item-rail .item-shelf-chip {
+    height: 20px !important;
+  }
+
+  body[data-screen='game'] .game-screen .left-rail .edge-item-rail .edge-level-badge {
+    height: 22px !important;
+    font-size: 6px !important;
+  }
+
+  body[data-screen='game'] .game-screen .left-rail .edge-item-rail .edge-level-badge b {
+    font-size: 9px !important;
+  }
+}
+
+
+/* —— 行式 dock 的强覆盖（压过前序层的列式规则） —— */
+@media (min-width: 1101px) and (min-height: 761px) {
+  body[data-screen='game'] .game-screen {
+    --dock-h: 366px !important;
+  }
+
+  body[data-screen='game'] .game-screen .bottom-dock {
+    height: var(--dock-h) !important;
+    grid-template-rows: 92px 58px 136px !important;
+    padding: 6px 16px 62px !important;
+  }
+
+  body[data-screen='game'] .game-screen .bottom-dock .dock-play {
+    display: contents !important;
+  }
+
+  body[data-screen='game'] .game-screen .bottom-dock .dock-bench-row {
+    grid-row: 1 !important;
+    height: 92px !important;
+    overflow: hidden !important;
+  }
+
+  body[data-screen='game'] .game-screen .bottom-dock > .dock-command {
+    grid-row: 2 !important;
+    height: 58px !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    flex-wrap: nowrap !important;
+    gap: 8px !important;
+    padding: 6px 10px !important;
+    overflow: hidden !important;
+  }
+
+  body[data-screen='game'] .game-screen .bottom-dock > .dock-command .dock-econ {
+    position: static !important;
+    transform: none !important;
+    margin: 0 !important;
+    width: auto !important;
+  }
+
+  body[data-screen='game'] .game-screen .bottom-dock > .dock-command .dock-actions {
+    display: flex !important;
+    flex-direction: row !important;
+    width: auto !important;
+    flex: 0 0 auto !important;
+    gap: 6px !important;
+  }
+
+  body[data-screen='game'] .game-screen .bottom-dock > .dock-command .dock-actions .button.utility {
+    width: auto !important;
+    flex: 0 0 auto !important;
+    min-height: 38px !important;
+    padding: 4px 12px !important;
+    justify-content: center !important;
+  }
+
+  body[data-screen='game'] .game-screen .bottom-dock > .dock-command .dock-badges {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    margin: 0 !important;
+    flex: 0 1 auto !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+  }
+
+  body[data-screen='game'] .game-screen .bottom-dock > .dock-command .sell-zone {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    min-height: 38px !important;
+    padding: 4px 10px !important;
+  }
+
+  body[data-screen='game'] .game-screen .bottom-dock > .dock-command .dock-ready {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 8px !important;
+    margin-left: auto !important;
+    padding: 2px 8px !important;
+    flex: 0 0 auto !important;
+  }
+
+  body[data-screen='game'] .game-screen .bottom-dock .dock-play .shop-shell {
+    grid-row: 3 !important;
+    height: 136px !important;
+    overflow: hidden !important;
+  }
+
+  body[data-screen='game'] .game-screen .bottom-dock .shop-row .shop-card {
+    height: 92px !important;
+  }
+}
+
+/* 平板同构：明确高度，避免自动行被内容撑高 */
+@media (max-width: 1100px), (min-width: 1101px) and (max-height: 760px) {
+  body[data-screen='game'] .game-screen {
+    --dock-h: 322px !important;
+  }
+
+  body[data-screen='game'] .game-screen .bottom-dock {
+    height: var(--dock-h) !important;
+    grid-template-rows: 86px 54px 132px !important;
+    padding: 5px 10px 8px !important;
+  }
+
+  body[data-screen='game'] .game-screen .bottom-dock .dock-play {
+    display: contents !important;
+  }
+
+  body[data-screen='game'] .game-screen .bottom-dock > .dock-command {
+    height: 54px !important;
+    overflow: hidden !important;
+  }
+
+  body[data-screen='game'] .game-screen .bottom-dock > .dock-command .dock-actions {
+    flex-direction: row !important;
+    width: auto !important;
+    flex: 0 0 auto !important;
+  }
+
+  body[data-screen='game'] .game-screen .bottom-dock > .dock-command .dock-actions .button.utility {
+    width: auto !important;
+    flex: 0 0 auto !important;
+    min-height: 34px !important;
+  }
+
+  body[data-screen='game'] .game-screen .bottom-dock .dock-play .shop-shell {
+    grid-row: 3 !important;
+    height: 132px !important;
+  }
+
+  body[data-screen='game'] .game-screen .bottom-dock .shop-row .shop-card {
+    height: 84px !important;
+  }
+}
+
+/* 手机横屏：更矮的行 */
+@media (orientation: landscape) and (max-height: 680px) and (max-width: 1400px) {
+  body[data-screen='game'] .game-screen {
+    --dock-h: 238px !important;
+  }
+
+  body[data-screen='game'] .game-screen .bottom-dock {
+    height: var(--dock-h) !important;
+    grid-template-rows: 62px 42px 110px !important;
+    padding: 2px 4px 4px !important;
+  }
+
+  body[data-screen='game'] .game-screen .bottom-dock > .dock-command {
+    height: 42px !important;
+    overflow-x: auto !important;
+  }
+
+  body[data-screen='game'] .game-screen .bottom-dock .dock-play .shop-shell {
+    height: 110px !important;
+  }
+
+  body[data-screen='game'] .game-screen .bottom-dock .shop-row .shop-card {
+    height: 62px !important;
+  }
+
+  body[data-screen='game'] .game-screen .bottom-dock .dock-bench-row {
+    height: 62px !important;
+  }
+
+  body[data-screen='game'] .game-screen .bottom-dock .dock-bench-row .bench-slot {
+    height: 40px !important;
+  }
+}
+
+
+/* —— 装备栏改为 dock 第四行（桌面），左栏版本仅平板/手机使用 —— */
+@media (min-width: 1101px) and (min-height: 761px) {
+  body[data-screen='game'] .game-screen {
+    --dock-h: 362px !important;
+  }
+
+  body[data-screen='game'] .game-screen .bottom-dock {
+    height: var(--dock-h) !important;
+    grid-template-rows: 92px 58px 128px 54px !important;
+    padding: 6px 16px 6px !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-gear-row {
+    grid-row: 4 !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 54px !important;
+    padding: 3px 10px !important;
+    border-radius: var(--ui-radius-md) !important;
+    background: linear-gradient(180deg, rgba(25, 39, 29, 0.96), rgba(9, 16, 11, 0.99)), #0a110c !important;
+    border: 1px solid rgba(224, 200, 140, 0.42) !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-gear-row .item-shelf {
+    flex: 1 1 auto !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    max-height: none !important;
+    min-height: 0 !important;
+    box-shadow: none !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-gear-row .item-shelf-label {
+    display: none !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-gear-row .item-shelf-list {
+    display: grid !important;
+    grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+    gap: 4px !important;
+    width: 100% !important;
+    overflow: hidden !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-gear-row .item-shelf-chip {
+    width: 100% !important;
+    height: 38px !important;
+    min-width: 0 !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-gear-row .gear-key-hint {
+    flex: 0 0 auto !important;
+    font-size: 9px !important;
+    color: #cdbf9a !important;
+    white-space: nowrap !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-gear-row .gear-key-hint kbd {
+    display: inline-block !important;
+    min-width: 15px !important;
+    padding: 0 3px !important;
+    margin: 0 2px !important;
+    border-radius: 4px !important;
+    background: rgba(255, 211, 92, 0.16) !important;
+    border: 1px solid rgba(255, 211, 92, 0.35) !important;
+    color: #ffe3a4 !important;
+    font-size: 9px !important;
+  }
+
+  /* 桌面隐藏左栏内的装备栏（平板/手机才用） */
+  body[data-screen='game'] .game-screen .left-rail .edge-item-rail {
+    display: none !important;
+    position: static !important;
+  }
+}
+
+@media (max-width: 1100px), (min-width: 1101px) and (max-height: 760px) {
+  body[data-screen='game'] .game-screen {
+    --dock-h: 296px !important;
+  }
+
+  body[data-screen='game'] .game-screen .bottom-dock {
+    height: var(--dock-h) !important;
+    grid-template-rows: 86px 54px 132px !important;
+    padding: 5px 10px 5px !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-gear-row {
+    display: none !important;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 680px) and (max-width: 1400px) {
+  body[data-screen='game'] .game-screen {
+    --dock-h: 176px !important;
+  }
+
+  body[data-screen='game'] .game-screen .bottom-dock {
+    height: var(--dock-h) !important;
+    grid-template-rows: 56px 34px 78px !important;
+    padding: 2px 4px !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-gear-row {
+    display: none !important;
+  }
+}

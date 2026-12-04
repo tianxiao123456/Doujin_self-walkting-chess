@@ -1,0 +1,921 @@
+/* ==========================================================================
+   僵顶之战 · 白日明亮全局界面主题 (styles-day.css)
+   --------------------------------------------------------------------------
+   body[data-ui-theme="day"]：
+   全局界面主题（独立于棋盘主题）——覆盖开始界面、大厅、对局、结算、
+   观战与弹窗的全部界面 chrome：晴空背景、奶油玻璃面板、深绿墨文字。
+   棋盘氛围（草坪/月夜/冰霜…）由「棋盘主题」(data-board-theme) 单独决定，
+   本层不干预棋盘底色与相框。
+   链接在样式链最后；对更早层的冲突属性使用 !important 主题覆盖
+   （同为 important 时按源顺序本层胜出）。
+   ========================================================================== */
+
+/* ————————————————————————— 0. 白日令牌 ————————————————————————— */
+
+body[data-ui-theme="day"] {
+  --day-sky-top: #d8f1ff;
+  --day-sky-mid: #eaf7df;
+  --day-sky-bottom: #f7fce8;
+  --day-panel: rgba(255, 252, 244, 0.88);
+  --day-panel-deep: rgba(248, 246, 232, 0.94);
+  --day-line: rgba(96, 125, 76, 0.32);
+  --day-line-strong: rgba(76, 105, 58, 0.5);
+  --day-ink: #2c3a26;
+  --day-ink-soft: #47593a;
+  --day-ink-mute: #5a6b4e;
+  --day-accent: #3f8f3f;
+  --day-accent-deep: #276329;
+  --day-gold: #8a5e0e;
+  --day-gold-hi: #8f6208;
+  --day-hp: #c93d3d;
+}
+
+/* ————————————————————————— 1. 开始界面：晴空白日 ————————————————————————— */
+
+body[data-ui-theme="day"] .title-screen {
+  background: linear-gradient(180deg, var(--day-sky-top), var(--day-sky-mid) 52%, var(--day-sky-bottom)) !important;
+}
+
+body[data-ui-theme="day"] .title-screen .title-sky {
+  background: linear-gradient(180deg, #cdeaff 0%, #e8f7e2 60%, #f6fce4 100%) !important;
+}
+
+body[data-ui-theme="day"] .title-screen .title-stars,
+body[data-ui-theme="day"] .title-screen .moon,
+body[data-ui-theme="day"] .title-screen .firefly {
+  opacity: 0 !important;
+}
+
+body[data-ui-theme="day"] .title-screen .cloud {
+  background: rgba(255, 255, 255, 0.92) !important;
+  box-shadow: 0 6px 22px rgba(150, 180, 210, 0.35) !important;
+}
+
+body[data-ui-theme="day"] .title-screen :is(.title-hills, .title-fence, .title-lawn, .lobby-hills, .lobby-lawn) {
+  filter: brightness(1.32) saturate(1.08);
+}
+
+body[data-ui-theme="day"] .lobby-screen {
+  background: linear-gradient(180deg, var(--day-sky-top), var(--day-sky-mid) 52%, var(--day-sky-bottom)) !important;
+}
+
+body[data-ui-theme="day"] .lobby-screen .lobby-sky {
+  background: linear-gradient(180deg, #cdeaff 0%, #e8f7e2 60%, #f6fce4 100%) !important;
+}
+
+body[data-ui-theme="day"] .lobby-screen .title-stars,
+body[data-ui-theme="day"] .lobby-screen .moon,
+body[data-ui-theme="day"] .lobby-screen .lobby-fireflies {
+  opacity: 0 !important;
+}
+
+/* 站点顶栏（开始/大厅/观战共用）：奶油玻璃 + 深字 */
+body[data-ui-theme="day"] .screen .site-top {
+  background: linear-gradient(180deg, rgba(255, 253, 246, 0.9), rgba(244, 250, 235, 0.85)) !important;
+  border-bottom: 1px solid var(--day-line) !important;
+  box-shadow: 0 8px 22px rgba(96, 125, 76, 0.16) !important;
+}
+
+body[data-ui-theme="day"] .screen .mini-brand b,
+body[data-ui-theme="day"] .screen .mini-brand em {
+  color: var(--day-ink) !important;
+}
+
+body[data-ui-theme="day"] .screen .text-button {
+  color: var(--day-ink-soft) !important;
+  border-color: var(--day-line) !important;
+  background: rgba(255, 255, 255, 0.72), #ffffff !important;
+}
+
+body[data-ui-theme="day"] .screen .text-button:hover {
+  color: var(--day-accent-deep) !important;
+  border-color: var(--day-accent) !important;
+}
+
+body[data-ui-theme="day"] .screen .text-button.danger {
+  color: #a53a3a !important;
+  border-color: rgba(201, 61, 61, 0.4) !important;
+}
+
+body[data-ui-theme="day"] .screen .icon-button {
+  border-color: var(--day-line-strong) !important;
+  background: linear-gradient(180deg, #ffffff, #f2f7e8) !important;
+  color: var(--day-ink-soft) !important;
+}
+
+/* 主标题区：深字高对比 */
+body[data-ui-theme="day"] .title-screen .eyebrow,
+body[data-ui-theme="day"] .title-screen .logo-tagline,
+body[data-ui-theme="day"] .title-screen .title-intro {
+  color: var(--day-ink-soft) !important;
+}
+
+body[data-ui-theme="day"] .title-screen .eyebrow-dot {
+  background: var(--day-accent) !important;
+}
+
+body[data-ui-theme="day"] .title-screen .game-logo span {
+  color: var(--day-ink) !important;
+  text-shadow:
+    0 2px 0 rgba(255, 255, 255, 0.65),
+    0 10px 26px rgba(96, 125, 76, 0.28) !important;
+}
+
+body[data-ui-theme="day"] .title-screen .logo-glow {
+  opacity: 0.35 !important;
+  filter: hue-rotate(60deg) brightness(1.5);
+}
+
+body[data-ui-theme="day"] .title-screen .mode-heading span,
+body[data-ui-theme="day"] .title-screen .mode-heading em {
+  color: var(--day-ink-soft) !important;
+}
+
+/* 玩法卡：白卡深字 + 清晰边界（易读易操作） */
+body[data-ui-theme="day"] .title-screen .mode-card {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(246, 250, 238, 0.94)), #f7f9ef !important;
+  border: 1.5px solid var(--day-line) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 8px 20px rgba(96, 125, 76, 0.14) !important;
+}
+
+body[data-ui-theme="day"] .title-screen .mode-card:hover {
+  border-color: var(--day-accent) !important;
+  box-shadow: 0 12px 26px rgba(96, 125, 76, 0.2) !important;
+}
+
+body[data-ui-theme="day"] .title-screen .mode-card b {
+  color: var(--day-ink) !important;
+}
+
+body[data-ui-theme="day"] .title-screen .mode-card small,
+body[data-ui-theme="day"] .title-screen .mode-card .mode-kicker {
+  color: var(--day-ink-soft) !important;
+}
+
+body[data-ui-theme="day"] .title-screen .mode-card .mode-arrow {
+  color: var(--day-accent) !important;
+}
+
+body[data-ui-theme="day"] .title-screen .player-chip {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(246, 250, 238, 0.94)), #f7f9ef !important;
+  border-color: var(--day-line) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8) !important;
+}
+
+body[data-ui-theme="day"] .title-screen .player-chip b {
+  color: var(--day-ink) !important;
+}
+
+body[data-ui-theme="day"] .title-screen .player-chip small,
+body[data-ui-theme="day"] .title-screen .player-chip .player-edit {
+  color: var(--day-ink-soft) !important;
+}
+
+body[data-ui-theme="day"] .title-screen .campaign-ribbon {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(246, 250, 238, 0.92)), #f7f9ef !important;
+  border-color: var(--day-line) !important;
+}
+
+body[data-ui-theme="day"] .title-screen .campaign-ribbon b {
+  color: var(--day-ink) !important;
+}
+
+body[data-ui-theme="day"] .title-screen .campaign-ribbon small,
+body[data-ui-theme="day"] .title-screen .campaign-ribbon em {
+  color: var(--day-ink-soft) !important;
+}
+
+/* ————————————————————————— 2. 对局界面：奶油面板 ————————————————————————— */
+
+body[data-ui-theme="day"] .game-screen {
+  background:
+    radial-gradient(ellipse at 50% -12%, rgba(255, 244, 214, 0.55), transparent 46%),
+    linear-gradient(180deg, var(--day-sky-top), var(--day-sky-mid) 52%, var(--day-sky-bottom)) !important;
+}
+
+body[data-ui-theme="day"] .game-screen .game-bg-sky { opacity: 0; }
+body[data-ui-theme="day"] .game-screen .game-bg-moon { opacity: 0; }
+body[data-ui-theme="day"] .game-screen .game-bg-aurora { opacity: 0.25; filter: hue-rotate(58deg) saturate(0.55); }
+body[data-ui-theme="day"] .game-screen .game-bg-mist { opacity: 0.22; filter: brightness(1.6); }
+body[data-ui-theme="day"] .game-screen .game-bg-hedge { filter: brightness(1.28) saturate(1.05); }
+body[data-ui-theme="day"] .game-screen .game-bg-glow { opacity: 0.5; filter: hue-rotate(12deg) brightness(1.4); }
+
+/* 顶栏 */
+body[data-ui-theme="day"] .game-screen .game-topbar {
+  background:
+    linear-gradient(180deg, rgba(255, 253, 246, 0.92), rgba(244, 250, 235, 0.88)), #f4faeb !important;
+  border-bottom: 1px solid var(--day-line) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    0 8px 22px rgba(96, 125, 76, 0.16) !important;
+}
+
+body[data-ui-theme="day"] .game-screen .game-topbar .top-actions-copy span,
+body[data-ui-theme="day"] .game-screen .stage-kicker {
+  color: var(--day-ink-soft) !important;
+}
+
+body[data-ui-theme="day"] .game-screen .stage-title-row b,
+body[data-ui-theme="day"] .game-screen .game-brand b {
+  color: var(--day-ink) !important;
+}
+
+body[data-ui-theme="day"] .game-screen .stage-title-row em {
+  border-color: var(--day-line-strong);
+  background: rgba(63, 143, 63, 0.1);
+  color: var(--day-accent-deep);
+}
+
+body[data-ui-theme="day"] .game-screen .stage-title-row em.is-pve {
+  background: rgba(191, 126, 20, 0.12);
+  color: #6e4a06;
+}
+
+body[data-ui-theme="day"] .game-screen .stage-pip {
+  border-color: var(--day-line);
+  background: rgba(255, 255, 255, 0.65);
+  color: var(--day-ink-soft);
+  box-shadow: none;
+}
+
+body[data-ui-theme="day"] .game-screen .stage-pip.is-done {
+  border-color: rgba(63, 143, 63, 0.4);
+  background: rgba(63, 143, 63, 0.14);
+  color: var(--day-accent-deep);
+}
+
+body[data-ui-theme="day"] .game-screen .stage-pip.is-now {
+  border-color: var(--day-accent);
+  background: linear-gradient(180deg, rgba(63, 143, 63, 0.24), rgba(63, 143, 63, 0.1));
+  color: var(--day-accent-deep);
+  box-shadow: 0 0 8px rgba(63, 143, 63, 0.25);
+}
+
+body[data-ui-theme="day"] .game-screen .match-clock {
+  border-color: var(--day-line-strong) !important;
+  background:
+    radial-gradient(ellipse 120% 90% at 50% 0%, rgba(255, 255, 255, 0.65), transparent 60%),
+    linear-gradient(180deg, rgba(255, 254, 248, 0.94), rgba(245, 250, 238, 0.92)), #f5faee !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 6px 16px rgba(96, 125, 76, 0.18) !important;
+}
+
+body[data-ui-theme="day"] .game-screen .clock-phase { color: var(--day-ink-soft) !important; }
+
+body[data-ui-theme="day"] .game-screen .clock-live {
+  background: var(--day-accent);
+  box-shadow: 0 0 8px rgba(63, 143, 63, 0.55);
+}
+
+body[data-ui-theme="day"] .game-screen .is-pve .clock-live {
+  background: var(--day-gold);
+  box-shadow: 0 0 8px rgba(181, 126, 20, 0.5);
+}
+
+body[data-ui-theme="day"] .game-screen .clock-time {
+  color: var(--day-ink) !important;
+  text-shadow: none !important;
+}
+
+body[data-ui-theme="day"] .game-screen .clock-note {
+  color: var(--day-ink-mute) !important;
+}
+
+body[data-ui-theme="day"] .game-screen .clock-progress {
+  background: rgba(96, 125, 76, 0.14);
+  box-shadow: inset 0 1px 2px rgba(44, 58, 38, 0.14);
+}
+
+body[data-ui-theme="day"] .game-screen .clock-progress i {
+  background: linear-gradient(90deg, var(--day-accent), #7cc45e);
+  box-shadow: 0 0 10px rgba(63, 143, 63, 0.35);
+}
+
+body[data-ui-theme="day"] .game-screen .game-top-actions .icon-button {
+  width: 36px;
+  height: 36px;
+  border: 1.5px solid var(--day-line-strong);
+  background: linear-gradient(180deg, #ffffff, #f2f7e8) !important;
+  color: var(--day-ink-soft);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+body[data-ui-theme="day"] .game-screen .game-top-actions .icon-button:hover {
+  border-color: var(--day-accent);
+  color: var(--day-accent-deep);
+  box-shadow: 0 3px 10px rgba(96, 125, 76, 0.22);
+}
+
+/* 侧栏面板 */
+body[data-ui-theme="day"] .game-screen :is(.traits-panel, .side-item-rack, .log-panel, .global-standings, .shop-shell, .dock-ready) {
+  background: linear-gradient(180deg, var(--day-panel), var(--day-panel-deep)), #f8f6ec !important;
+  border: 1px solid var(--day-line) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    0 8px 20px rgba(96, 125, 76, 0.14) !important;
+}
+
+body[data-ui-theme="day"] .game-screen .panel-kicker {
+  color: var(--day-ink-mute) !important;
+}
+
+body[data-ui-theme="day"] .game-screen .traits-panel .panel-heading h3,
+body[data-ui-theme="day"] .game-screen .global-standings .panel-heading h3,
+body[data-ui-theme="day"] .game-screen .log-panel .panel-heading h3 {
+  color: var(--day-ink) !important;
+}
+
+body[data-ui-theme="day"] .game-screen .panel-count {
+  border-color: var(--day-line);
+  background: rgba(63, 143, 63, 0.1);
+  color: var(--day-accent-deep) !important;
+}
+
+/* 羁绊行 */
+body[data-ui-theme="day"] .game-screen .trait-row {
+  border-color: var(--day-line) !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(247, 250, 240, 0.8)), #fbfcf4 !important;
+  min-height: 54px;
+}
+
+body[data-ui-theme="day"] .game-screen .trait-row:hover {
+  border-color: var(--day-line-strong) !important;
+}
+
+body[data-ui-theme="day"] .game-screen .trait-row.is-active {
+  border-color: color-mix(in srgb, var(--trait-color) 52%, var(--day-line)) !important;
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--trait-color) 14%, rgba(255, 255, 255, 0.7)), rgba(255, 255, 255, 0.66) 55%), #ffffff !important;
+  box-shadow:
+    inset 3px 0 0 color-mix(in srgb, var(--trait-color) 80%, transparent),
+    0 0 10px color-mix(in srgb, var(--trait-color) 14%, transparent) !important;
+}
+
+body[data-ui-theme="day"] .game-screen .trait-row.is-inactive {
+  opacity: 0.78;
+}
+
+body[data-ui-theme="day"] .game-screen .trait-glyph {
+  border-color: var(--day-line) !important;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.85), rgba(240, 246, 230, 0.9)), #f4f8ec !important;
+}
+
+body[data-ui-theme="day"] .game-screen .trait-row.is-active .trait-glyph {
+  border-color: color-mix(in srgb, var(--trait-color) 55%, var(--day-line)) !important;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--trait-color) 20%, rgba(255, 255, 255, 0.9)), rgba(255, 255, 255, 0.85)) !important;
+}
+
+body[data-ui-theme="day"] .game-screen .trait-name-row b {
+  color: var(--day-ink) !important;
+  font-weight: 800;
+}
+
+body[data-ui-theme="day"] .game-screen .trait-name-row span {
+  color: var(--day-accent-deep) !important;
+  font-weight: 700;
+}
+
+body[data-ui-theme="day"] .game-screen .trait-row p,
+body[data-ui-theme="day"] .game-screen .trait-row p.muted {
+  color: var(--day-ink-soft) !important;
+}
+
+body[data-ui-theme="day"] .game-screen .trait-pips i {
+  border-color: var(--day-line);
+  background: rgba(255, 255, 255, 0.7);
+}
+
+body[data-ui-theme="day"] .game-screen .trait-pips i.lit {
+  border-color: color-mix(in srgb, var(--trait-color) 60%, transparent);
+  background: color-mix(in srgb, var(--trait-color) 45%, rgba(255, 255, 255, 0.6));
+}
+
+/* 排行 */
+body[data-ui-theme="day"] .game-screen .standing-row {
+  background: rgba(255, 255, 255, 0.55);
+}
+
+body[data-ui-theme="day"] .game-screen .standing-row:hover {
+  background: rgba(63, 143, 63, 0.08);
+}
+
+body[data-ui-theme="day"] .game-screen .standing-row.is-self {
+  border-color: rgba(63, 143, 63, 0.45) !important;
+  background:
+    linear-gradient(90deg, rgba(63, 143, 63, 0.14), rgba(255, 255, 255, 0.5) 60%), #ffffff !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7) !important;
+}
+
+body[data-ui-theme="day"] .game-screen .standing-name,
+body[data-ui-theme="day"] .game-screen .standing-row b {
+  color: var(--day-ink) !important;
+}
+
+body[data-ui-theme="day"] .game-screen .standing-rank {
+  color: var(--day-ink-mute) !important;
+}
+
+body[data-ui-theme="day"] .game-screen .standing-row.is-self .standing-rank {
+  color: var(--day-accent-deep) !important;
+  text-shadow: none !important;
+}
+
+body[data-ui-theme="day"] .game-screen .standing-hp b {
+  color: var(--day-hp) !important;
+  text-shadow: none !important;
+}
+
+body[data-ui-theme="day"] .game-screen .standing-sub b {
+  color: var(--day-ink-soft) !important;
+}
+
+body[data-ui-theme="day"] .game-screen .roster-summary {
+  border-top-color: var(--day-line) !important;
+  background: rgba(63, 143, 63, 0.07) !important;
+}
+
+body[data-ui-theme="day"] .game-screen .roster-summary span,
+body[data-ui-theme="day"] .game-screen .roster-summary i {
+  color: var(--day-ink-soft) !important;
+}
+
+body[data-ui-theme="day"] .game-screen .roster-summary b {
+  color: var(--day-accent-deep) !important;
+  text-shadow: none !important;
+}
+
+body[data-ui-theme="day"] .game-screen .log-list .log-row span {
+  color: var(--day-ink-soft) !important;
+}
+
+/* 棋盘上沿信息（含对手介绍卡）：与装备架共用白日面板令牌（颜色统一） */
+body[data-ui-theme="day"] .game-screen .board-meta {
+  border: 1px solid var(--day-line) !important;
+  background: linear-gradient(180deg, var(--day-panel), var(--day-panel-deep)), #f8f6ec !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75) !important;
+}
+
+body[data-ui-theme="day"] .game-screen .opponent-kicker,
+body[data-ui-theme="day"] .game-screen .board-meta-center,
+body[data-ui-theme="day"] .game-screen .board-underbar {
+  color: var(--day-ink-soft) !important;
+}
+
+body[data-ui-theme="day"] .game-screen .board-opponent b,
+body[data-ui-theme="day"] .game-screen .board-count b {
+  color: var(--day-ink) !important;
+  text-shadow: none !important;
+}
+
+body[data-ui-theme="day"] .game-screen .board-count span {
+  color: var(--day-ink-mute) !important;
+}
+
+/* ————————————————————————— 3. 底部 Dock ————————————————————————— */
+
+body[data-ui-theme="day"] .game-screen .bottom-dock {
+  background:
+    linear-gradient(0deg, rgba(250, 250, 240, 0.95), rgba(244, 249, 236, 0.92)), #f7f9ef !important;
+  border-top: 1px solid var(--day-line) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    0 -8px 24px rgba(96, 125, 76, 0.14) !important;
+}
+
+body[data-ui-theme="day"] .game-screen .sun-bank {
+  border-color: rgba(181, 126, 20, 0.4) !important;
+  background:
+    radial-gradient(ellipse 100% 80% at 30% 0%, rgba(255, 226, 150, 0.4), transparent 55%),
+    linear-gradient(180deg, #fffdf2, #faf3df), #fbf3df !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 4px 12px rgba(181, 126, 20, 0.16) !important;
+}
+
+body[data-ui-theme="day"] .game-screen .sun-bank b {
+  color: #6e4a06 !important;
+  text-shadow: none !important;
+}
+
+body[data-ui-theme="day"] .game-screen .sun-bank span,
+body[data-ui-theme="day"] .game-screen .sun-bank em {
+  color: var(--day-gold) !important;
+}
+
+body[data-ui-theme="day"] .game-screen .level-bank {
+  border-color: var(--day-line) !important;
+  background: linear-gradient(180deg, #ffffff, #f4f8ec), #f6f9ee !important;
+}
+
+body[data-ui-theme="day"] .game-screen .level-copy span,
+body[data-ui-theme="day"] .game-screen .level-copy {
+  color: var(--day-ink-soft) !important;
+}
+
+body[data-ui-theme="day"] .game-screen .level-copy b {
+  color: var(--day-accent-deep) !important;
+}
+
+body[data-ui-theme="day"] .game-screen .xp-track {
+  background: rgba(96, 125, 76, 0.14) !important;
+  box-shadow: inset 0 1px 2px rgba(44, 58, 38, 0.14) !important;
+}
+
+body[data-ui-theme="day"] .game-screen .xp-track i {
+  background: linear-gradient(90deg, #57a2d8, #8fd0f0) !important;
+  box-shadow: 0 0 8px rgba(87, 162, 216, 0.35) !important;
+}
+
+body[data-ui-theme="day"] .game-screen .xp-track.is-gain i {
+  background: linear-gradient(90deg, #58b64c, #9ddc78) !important;
+  box-shadow: 0 0 12px rgba(88, 182, 76, 0.45) !important;
+}
+
+body[data-ui-theme="day"] .game-screen .streak-bank,
+body[data-ui-theme="day"] .game-screen .free-reroll-bank,
+body[data-ui-theme="day"] .game-screen .dock-interest,
+body[data-ui-theme="day"] .game-screen .augment-count {
+  border-color: var(--day-line) !important;
+  background: rgba(255, 255, 255, 0.6) !important;
+  color: var(--day-ink-soft) !important;
+}
+
+body[data-ui-theme="day"] .game-screen .dock-actions .button.utility {
+  border: 1.5px solid var(--day-line-strong) !important;
+  background: linear-gradient(180deg, #ffffff, #f1f6e7), #f1f6e7 !important;
+  color: var(--day-ink) !important;
+  min-height: 40px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8) !important;
+}
+
+body[data-ui-theme="day"] .game-screen .dock-actions .button.utility:hover:not(:disabled) {
+  border-color: var(--day-accent) !important;
+  color: var(--day-accent-deep) !important;
+  transform: translateY(-1px);
+}
+
+body[data-ui-theme="day"] .game-screen .sell-zone {
+  border-color: rgba(201, 61, 61, 0.4) !important;
+  background: rgba(255, 244, 240, 0.85) !important;
+  color: #a53a3a !important;
+}
+
+body[data-ui-theme="day"] .game-screen .sell-zone small {
+  color: var(--day-ink-mute) !important;
+}
+
+/* ————————————————————————— 4. 商店 / 备战席 ————————————————————————— */
+
+body[data-ui-theme="day"] .game-screen .shop-head {
+  border-bottom-color: var(--day-line) !important;
+}
+
+body[data-ui-theme="day"] .game-screen .shop-title {
+  color: var(--day-ink) !important;
+}
+
+body[data-ui-theme="day"] .game-screen .shop-odds span {
+  color: var(--day-ink-mute) !important;
+}
+
+body[data-ui-theme="day"] .game-screen .shop-hints kbd {
+  border-color: var(--day-line);
+  background: rgba(255, 255, 255, 0.8);
+  color: var(--day-ink-soft);
+}
+
+body[data-ui-theme="day"] .game-screen .shop-lock-button {
+  border: 1.5px solid var(--day-line-strong) !important;
+  background: #ffffff !important;
+  color: var(--day-ink-soft) !important;
+}
+
+body[data-ui-theme="day"] .game-screen .shop-lock-button:hover:not(:disabled) {
+  border-color: var(--day-accent) !important;
+  color: var(--day-accent-deep) !important;
+}
+
+body[data-ui-theme="day"] .game-screen .shop-lock-button.is-active {
+  border-color: var(--day-accent) !important;
+  background: rgba(63, 143, 63, 0.12) !important;
+  color: var(--day-accent-deep) !important;
+}
+
+body[data-ui-theme="day"] .game-screen .shop-card {
+  border: 2px solid var(--day-line) !important;
+  background: linear-gradient(180deg, #ffffff, #f6f9ee), #f6f9ee !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 3px 10px rgba(96, 125, 76, 0.14) !important;
+}
+
+body[data-ui-theme="day"] .game-screen .shop-card::after {
+  opacity: 1;
+}
+
+body[data-ui-theme="day"] .game-screen .shop-card:hover:not(.is-disabled):not(.is-poor) {
+  border-color: color-mix(in srgb, var(--shop-cost-color, #5a6a5e) 75%, transparent) !important;
+  outline: 2px solid color-mix(in srgb, var(--shop-cost-color, #5a6a5e) 40%, transparent);
+  outline-offset: 1px;
+  box-shadow: 0 8px 18px rgba(96, 125, 76, 0.2) !important;
+}
+
+body[data-ui-theme="day"] .game-screen .shop-card.is-owned {
+  border-color: rgba(181, 126, 20, 0.65) !important;
+  box-shadow: 0 0 0 1px rgba(181, 126, 20, 0.3), 0 3px 10px rgba(181, 126, 20, 0.18) !important;
+}
+
+body[data-ui-theme="day"] .game-screen .shop-cost {
+  border-color: var(--day-line-strong) !important;
+  background: rgba(255, 255, 255, 0.9) !important;
+  color: #6e4a06 !important;
+  font-weight: 800;
+}
+
+/* 商店卡牌底部信息带是深色渐变（styles-v2.css 的 .shop-info），
+   白日主题下文字保持白色 + 轻微投影，避免深底深字难以辨认。 */
+body[data-ui-theme="day"] .game-screen .shop-info b {
+  color: #ffffff !important;
+  font-weight: 800;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+}
+
+body[data-ui-theme="day"] .game-screen .shop-traits {
+  color: rgba(255, 255, 255, 0.9) !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+body[data-ui-theme="day"] .game-screen .shop-role {
+  color: rgba(255, 255, 255, 0.86) !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+body[data-ui-theme="day"] .game-screen .bench-station {
+  border-color: var(--day-line) !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.66), rgba(246, 249, 238, 0.72)), #f4f8ee !important;
+}
+
+body[data-ui-theme="day"] .game-screen .bench-rail-label span,
+body[data-ui-theme="day"] .game-screen .bench-rail-label small {
+  color: var(--day-ink-soft) !important;
+}
+
+body[data-ui-theme="day"] .game-screen .bench-slot {
+  border: 2px solid var(--day-line) !important;
+  background: rgba(255, 255, 255, 0.6) !important;
+}
+
+body[data-ui-theme="day"] .game-screen .bench-slot.has-unit {
+  border-color: var(--day-line-strong) !important;
+  background: rgba(255, 255, 255, 0.85) !important;
+}
+
+body[data-ui-theme="day"] .game-screen .bench-slot.is-selected {
+  border-color: var(--day-accent) !important;
+  background: rgba(63, 143, 63, 0.12) !important;
+  box-shadow: 0 0 10px rgba(63, 143, 63, 0.25) !important;
+}
+
+body[data-ui-theme="day"] .game-screen .bench-empty {
+  color: var(--day-line-strong) !important;
+}
+
+/* ————————————————————————— 5. 准备舱 ————————————————————————— */
+
+body[data-ui-theme="day"] .game-screen .ready-caption span {
+  color: var(--day-ink-mute) !important;
+}
+
+body[data-ui-theme="day"] .game-screen .ready-caption b {
+  color: var(--day-ink) !important;
+}
+
+body[data-ui-theme="day"] .game-screen .ready-vitals span {
+  color: var(--day-ink-soft) !important;
+}
+
+body[data-ui-theme="day"] .game-screen .ready-vitals span b {
+  color: var(--day-hp) !important;
+  text-shadow: none !important;
+}
+
+body[data-ui-theme="day"] .game-screen .ready-vitals span:last-child b {
+  color: var(--day-accent-deep) !important;
+}
+
+body[data-ui-theme="day"] .game-screen .ready-button {
+  min-height: 58px;
+  font-size: calc(14px * var(--font-scale, 1));
+  border-radius: 12px;
+}
+
+body[data-ui-theme="day"] .game-screen .ready-button.primary,
+body[data-ui-theme="day"] .game-screen .button.primary.ready-button {
+  background: linear-gradient(180deg, #63bd55, #4aa53f) !important;
+  border: 1.5px solid #3d8f33 !important;
+  color: #ffffff !important;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 6px 16px rgba(74, 165, 63, 0.4) !important;
+}
+
+body[data-ui-theme="day"] .game-screen .ready-button.primary:not(:disabled):hover {
+  background: linear-gradient(180deg, #6ec95f, #52b045) !important;
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 10px 22px rgba(74, 165, 63, 0.48) !important;
+}
+
+body[data-ui-theme="day"] .game-screen .ready-button.ready-on {
+  background: linear-gradient(180deg, #fdf6df, #f7ecc6) !important;
+  border-color: rgba(181, 126, 20, 0.55) !important;
+  color: var(--day-gold-hi) !important;
+  animation: none !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 4px 12px rgba(181, 126, 20, 0.2) !important;
+}
+
+body[data-ui-theme="day"] .game-screen .ready-note {
+  color: var(--day-ink-mute) !important;
+}
+
+/* ————————————————————————— 6. 弹窗：奶油面板 ————————————————————————— */
+
+body[data-ui-theme="day"] .modal-backdrop .modal-panel {
+  background:
+    linear-gradient(180deg, rgba(255, 253, 246, 0.97), rgba(246, 250, 238, 0.96)), #f8f9f0 !important;
+  border: 1px solid var(--day-line) !important;
+  color: var(--day-ink) !important;
+  box-shadow: 0 24px 60px rgba(44, 58, 38, 0.28) !important;
+}
+
+body[data-ui-theme="day"] .modal-backdrop .modal-title,
+body[data-ui-theme="day"] .modal-backdrop .settings-section h3 {
+  color: var(--day-ink) !important;
+}
+
+body[data-ui-theme="day"] .modal-backdrop .modal-eyebrow {
+  color: var(--day-ink-mute) !important;
+}
+
+body[data-ui-theme="day"] .modal-backdrop .modal-copy,
+body[data-ui-theme="day"] .modal-backdrop .setting-hint,
+body[data-ui-theme="day"] .modal-backdrop .nickname-setting-title,
+body[data-ui-theme="day"] .modal-backdrop .window-mode-title small {
+  color: var(--day-ink-soft) !important;
+}
+
+body[data-ui-theme="day"] .modal-backdrop .settings-section,
+body[data-ui-theme="day"] .modal-backdrop .window-mode-setting,
+body[data-ui-theme="day"] .modal-backdrop .nickname-setting {
+  border-color: var(--day-line) !important;
+  background: rgba(255, 255, 255, 0.6) !important;
+}
+
+body[data-ui-theme="day"] .modal-backdrop .window-mode-title b,
+body[data-ui-theme="day"] .modal-backdrop .window-mode-button b {
+  color: var(--day-ink) !important;
+}
+
+body[data-ui-theme="day"] .modal-backdrop .window-mode-button {
+  border-color: var(--day-line) !important;
+  background: linear-gradient(180deg, #ffffff, #f4f8ec), #f6f9ee !important;
+  color: var(--day-ink-soft) !important;
+}
+
+body[data-ui-theme="day"] .modal-backdrop .window-mode-button:hover {
+  border-color: var(--day-accent) !important;
+}
+
+body[data-ui-theme="day"] .modal-backdrop .window-mode-button.is-active {
+  border-color: var(--day-accent) !important;
+  background: rgba(63, 143, 63, 0.14) !important;
+  box-shadow: 0 0 12px rgba(63, 143, 63, 0.2) !important;
+}
+
+body[data-ui-theme="day"] .modal-backdrop .window-mode-button.is-active b,
+body[data-ui-theme="day"] .modal-backdrop .window-mode-title em {
+  color: var(--day-accent-deep) !important;
+}
+
+body[data-ui-theme="day"] .modal-backdrop .text-input {
+  border-color: var(--day-line-strong) !important;
+  background: #ffffff !important;
+  color: var(--day-ink) !important;
+}
+
+body[data-ui-theme="day"] .modal-backdrop .setting-slider input {
+  accent-color: var(--day-accent);
+}
+
+body[data-ui-theme="day"] .modal-backdrop .theme-choice {
+  border-color: var(--day-line) !important;
+  background: rgba(255, 255, 255, 0.7) !important;
+}
+
+body[data-ui-theme="day"] .modal-backdrop .theme-choice b {
+  color: var(--day-ink) !important;
+}
+
+body[data-ui-theme="day"] .modal-backdrop .theme-choice small {
+  color: var(--day-ink-soft) !important;
+}
+
+body[data-ui-theme="day"] .modal-backdrop .theme-choice.is-selected {
+  border-color: var(--day-accent) !important;
+  background: rgba(63, 143, 63, 0.12) !important;
+}
+
+body[data-ui-theme="day"] .modal-backdrop .modal-close {
+  color: var(--day-ink-soft) !important;
+}
+
+/* ————————————————————————— 7. 结算 / 观战面板 ————————————————————————— */
+
+body[data-ui-theme="day"] .result-screen .result-hero,
+body[data-ui-theme="day"] .result-screen .result-board,
+body[data-ui-theme="day"] .spectator-screen :is(.traits-panel, .global-standings) {
+  background: linear-gradient(180deg, var(--day-panel), var(--day-panel-deep)), #f8f6ec !important;
+  border-color: var(--day-line) !important;
+}
+
+body[data-ui-theme="day"] .result-screen .result-board-head .panel-kicker,
+body[data-ui-theme="day"] .result-screen .panel-kicker {
+  color: var(--day-ink-mute) !important;
+}
+
+body[data-ui-theme="day"] .result-screen .result-place,
+body[data-ui-theme="day"] .result-screen .result-your-rank b {
+  color: var(--day-accent-deep) !important;
+  text-shadow: none !important;
+}
+
+body[data-ui-theme="day"] .result-screen .result-list :is(b, span) {
+  color: var(--day-ink) !important;
+}
+
+/* ————————————————————————— 8. 易读性 & 易操作性 ————————————————————————— */
+
+body[data-ui-theme="day"] .screen {
+  color: var(--day-ink);
+}
+
+body[data-ui-theme="day"] .game-screen .empty-panel-copy {
+  color: var(--day-ink-mute) !important;
+}
+
+body[data-ui-theme="day"] :is(.screen, .modal-backdrop) :is(button, [data-action], input, [tabindex]):focus-visible {
+  outline: 3px solid var(--day-accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+body[data-ui-theme="day"] .game-screen .own-cell.drag-over,
+body[data-ui-theme="day"] .game-screen .bench-slot.drag-over {
+  border-color: var(--day-accent) !important;
+  background: rgba(63, 143, 63, 0.14) !important;
+}
+
+/* 白日主题下按压动画带绿色光泽 */
+body[data-ui-theme="day"] button.is-pressed,
+body[data-ui-theme="day"] [data-action].is-pressed {
+  filter: brightness(1.1) saturate(1.12) hue-rotate(-8deg);
+}
+
+/* ————————————————————————— 9. 战斗屏微调 ————————————————————————— */
+
+body[data-ui-theme="day"] .battle-screen .battle-sky {
+  background: linear-gradient(180deg, #cdeaff 0%, #e6f6d8 55%, #f6fce6 100%) !important;
+}
+
+/* ————————————————————————— 10. 移动端守卫 ————————————————————————— */
+
+@media (max-width: 900px) {
+  body[data-ui-theme="day"] .game-screen .ready-button {
+    min-height: 48px;
+  }
+
+  body[data-ui-theme="day"] .game-screen .game-top-actions .icon-button {
+    width: 32px;
+    height: 32px;
+  }
+
+  body[data-ui-theme="day"] .game-screen .dock-actions .button.utility {
+    min-height: 36px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-ui-theme="day"] :is(.screen, .modal-backdrop) :is(button, [data-action]) {
+    transition: none !important;
+  }
+}
+
+/* 商店标题：压制深色层的浅金残留（白日可读性修复） */
+body[data-ui-theme="day"] .game-screen .shop-title b {
+  color: var(--day-ink) !important;
+}
+
+body[data-ui-theme="day"] .game-screen .shop-title span {
+  color: var(--day-ink-mute) !important;
+}

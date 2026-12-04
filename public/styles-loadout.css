@@ -1,0 +1,237 @@
+/* ==========================================================================
+   僵顶之战 · 装备 / 羁绊操作区
+   桌面端把装备栏收进左栏，紧邻羁绊，腾出备战席宽度；
+   手机横屏与紧凑布局仍使用底部横向装备栏。
+   ========================================================================== */
+
+.left-rail .traits-panel {
+  min-height: 168px;
+}
+
+.left-rail .log-panel {
+  flex: 0 0 22% !important;
+  min-height: 84px !important;
+}
+
+/* 桌面/平板左栏装备架 */
+.side-item-rack {
+  position: relative;
+  flex: 0 0 auto;
+  padding: 7px 8px 8px;
+  border-radius: 9px;
+  border: 1px solid rgba(203, 224, 170, 0.13);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(215, 233, 167, 0.045), transparent 62%),
+    linear-gradient(180deg, rgba(17, 32, 22, 0.72), rgba(4, 13, 7, 0.78));
+  box-shadow:
+    inset 0 1px rgba(255, 255, 255, 0.035),
+    0 8px 18px rgba(0, 0, 0, 0.16);
+}
+
+.side-item-rack.tutorial-highlight {
+  border-color: rgba(255, 218, 117, 0.48);
+  box-shadow:
+    0 0 0 1px rgba(255, 218, 117, 0.16),
+    0 0 20px rgba(255, 205, 79, 0.1);
+}
+
+.side-item-rack .item-shelf {
+  display: block;
+  width: 100%;
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.side-item-rack .item-shelf.is-arming {
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.side-item-rack .item-shelf-label {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 6px;
+  color: #a6b79a;
+  font-size: calc(8px * var(--font-scale));
+  letter-spacing: 0.04em;
+}
+
+.side-item-rack .item-shelf-label b {
+  color: #ead69a;
+  font-size: calc(8.5px * var(--font-scale));
+}
+
+.side-item-rack .item-shelf-label em {
+  margin-left: auto;
+  color: #728468;
+  font-size: calc(7px * var(--font-scale));
+  font-style: normal;
+}
+
+.side-item-rack .item-shelf-list {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+  overflow: visible;
+}
+
+.side-item-rack .item-shelf-chip {
+  width: 100%;
+  height: auto;
+  min-width: 0;
+  aspect-ratio: 1 / 1;
+  padding: 2px;
+}
+
+.side-item-rack .item-shelf-chip .item-art {
+  width: min(20px, 82%);
+  height: min(20px, 82%);
+}
+
+.side-item-rack .item-shelf-empty {
+  grid-column: 1 / -1;
+  justify-content: center;
+  min-height: 30px;
+  border: 1px dashed rgba(177, 207, 147, 0.13);
+  border-radius: 5px;
+}
+
+.side-item-rack .tool-inline-count {
+  font-size: calc(6.5px * var(--font-scale));
+}
+
+/* 桌面端底部装备栏隐藏，备战席获得完整宽度 */
+.dock-item-shelf {
+  display: none;
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+@media (max-width: 900px), (orientation: landscape) and (max-height: 680px) and (max-width: 1400px) {
+  .side-item-rack {
+    display: none !important;
+  }
+
+  .dock-item-shelf {
+    display: flex !important;
+  }
+}
+
+/* ————————————————————————— 弈子资料统一标识 ————————————————————————— */
+
+.ut-art {
+  position: relative;
+}
+
+.ut-cost,
+.inspector-cost-badge {
+  position: absolute;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--cost, var(--cost-color, #b8c8aa));
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  color: #17210f;
+  font-family: var(--display);
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.34),
+    inset 0 1px rgba(255, 255, 255, 0.28);
+  pointer-events: none;
+}
+
+.ut-cost {
+  left: 1px;
+  top: 1px;
+  width: 17px;
+  height: 17px;
+  font-size: 9px;
+}
+
+.inspector-cost-badge {
+  left: 3px;
+  top: 3px;
+  width: 20px;
+  height: 20px;
+  font-size: 10px;
+}
+
+.ut-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.ut-eyebrow span {
+  color: #b8c9a9;
+  font-size: calc(8px * var(--font-scale));
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.ut-eyebrow em {
+  color: #d9c187;
+  font-size: calc(7px * var(--font-scale));
+  font-style: normal;
+}
+
+.inspector-art {
+  position: relative;
+}
+
+.inspector-art .inspector-cost-badge {
+  box-shadow:
+    0 3px 9px rgba(0, 0, 0, 0.4),
+    inset 0 1px rgba(255, 255, 255, 0.3);
+}
+
+/* ————————————————————————— 战斗内装备栏位置 ————————————————————————— */
+
+.battle-left-hud {
+  position: absolute;
+  z-index: 26;
+  inset: 0;
+  pointer-events: none;
+}
+
+.battle-left-hud .battle-global-roster,
+.battle-left-hud .battle-global-equipment {
+  position: absolute !important;
+  top: auto !important;
+  right: auto !important;
+  left: 14px !important;
+  width: 194px !important;
+}
+
+.battle-left-hud .battle-global-roster {
+  top: 84px !important;
+  max-height: 42vh;
+  overflow: hidden;
+}
+
+.battle-left-hud .battle-global-equipment {
+  bottom: 76px !important;
+}
+
+.battle-equipment-items {
+  pointer-events: auto;
+}
+
+.battle-equipment-hint {
+  margin: 5px 1px 0;
+  padding-top: 4px;
+  border-top: 1px solid rgba(199, 238, 158, 0.07);
+  color: #73876a;
+  font-size: 6.5px;
+  line-height: 1.35;
+}
+
+@media (max-width: 900px), (orientation: landscape) and (max-height: 680px) and (max-width: 1400px) {
+  .battle-left-hud {
+    display: none !important;
+  }
+}

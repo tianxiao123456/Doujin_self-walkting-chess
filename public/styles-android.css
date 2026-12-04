@@ -1,0 +1,107 @@
+/* ==========================================================================
+   僵顶之战 · Android 离线版专用界面微调
+   仅当 MainActivity 注入 body.android-standalone 后生效。
+   目标：保留金铲铲式横屏布局，并给安全区、触控和离线入口留出空间。
+   ========================================================================== */
+
+body.android-standalone {
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+body.android-standalone .screen,
+body.android-standalone .game-screen {
+  border-radius: 0;
+}
+
+/* 刘海/挖孔安全区 */
+body.android-standalone .game-screen .game-topbar {
+  padding-top: max(0px, env(safe-area-inset-top));
+}
+
+body.android-standalone .game-screen .game-layout {
+  left: env(safe-area-inset-left) !important;
+  right: env(safe-area-inset-right) !important;
+}
+
+body.android-standalone .game-screen .bottom-dock {
+  padding-bottom: max(4px, env(safe-area-inset-bottom));
+}
+
+body.android-standalone .game-screen .bottom-dock,
+body.android-standalone .game-screen .game-topbar {
+  touch-action: manipulation;
+}
+
+/* 横屏触控：关键按钮略放大，避免误触 */
+body.android-standalone .game-screen .game-top-actions .icon-button {
+  width: 32px;
+  height: 32px;
+}
+
+body.android-standalone .game-screen .dock-ready .ready-button {
+  min-height: 46px;
+}
+
+body.android-standalone .game-screen .shop-card,
+body.android-standalone .game-screen .bench-slot,
+body.android-standalone .game-screen .unit-token {
+  touch-action: manipulation;
+}
+
+body.android-standalone .game-screen .shop-card {
+  -webkit-tap-highlight-color: transparent;
+}
+
+body.android-standalone .game-screen .shop-info b {
+  font-size: calc(12px * var(--font-scale));
+}
+
+body.android-standalone .game-screen .shop-traits {
+  font-size: calc(8.5px * var(--font-scale));
+}
+
+/* 离线版不展示无法独立完成的跨设备入口 */
+body.android-standalone .mode-lan,
+body.android-standalone .mode-ip,
+body.android-standalone .network-ribbon {
+  display: none !important;
+}
+
+body.android-standalone .title-screen .mode-list {
+  grid-template-columns: 1fr !important;
+  grid-template-rows: 1fr 1fr !important;
+}
+
+body.android-standalone .title-screen .mode-list .mode-card {
+  min-height: 62px;
+}
+
+/* 关闭部分高开销氛围层，优先保证手机帧率 */
+body.android-standalone .game-screen .game-bg-aurora,
+body.android-standalone .game-screen .game-bg-dust,
+body.android-standalone .game-screen .game-bg-vines::after {
+  display: none !important;
+}
+
+body.android-standalone .game-screen .game-bg-mist {
+  filter: blur(14px);
+}
+
+/* 小屏手机：让底部操作区更紧凑但保持触控目标 */
+@media (orientation: landscape) and (max-height: 480px) {
+  body.android-standalone .game-screen .shop-info b {
+    font-size: calc(11px * var(--font-scale));
+  }
+
+  body.android-standalone .game-screen .dock-ready .ready-button {
+    min-height: 42px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.android-standalone .game-screen .game-bg-mist {
+    animation: none !important;
+  }
+}

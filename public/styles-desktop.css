@@ -1,0 +1,148 @@
+/* ==========================================================================
+   僵顶之战 · 桌面窗口设置
+   窗口模式只在本地桌面宿主中实际切换；浏览器预览只保存偏好。
+   ========================================================================== */
+
+.window-mode-setting {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 10px;
+  border: 1px solid rgba(219, 192, 128, 0.2);
+  border-radius: 9px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(235, 207, 141, 0.06), transparent 64%),
+    rgba(5, 14, 8, 0.34);
+}
+
+.window-mode-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.window-mode-title > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.window-mode-title b {
+  color: #f0e6ca;
+  font-size: calc(10.5px * var(--font-scale));
+}
+
+.window-mode-title small {
+  color: #81957b;
+  font-size: calc(8px * var(--font-scale));
+}
+
+.window-mode-title em {
+  padding: 3px 7px;
+  border-radius: 999px;
+  color: #f0d090;
+  background: rgba(237, 203, 127, 0.09);
+  font-size: calc(8.5px * var(--font-scale));
+  font-style: normal;
+  white-space: nowrap;
+}
+
+.window-mode-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.window-mode-button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-height: 46px;
+  padding: 7px 8px;
+  border: 1px solid rgba(193, 226, 159, 0.16);
+  border-radius: 7px;
+  background: rgba(9, 22, 13, 0.58);
+  color: #b5c8a8;
+  cursor: pointer;
+  text-align: left;
+  transition:
+    border-color 0.18s var(--ease-silk),
+    background 0.18s var(--ease-silk),
+    color 0.18s var(--ease-silk),
+    transform 0.16s var(--ease-silk);
+}
+
+.window-mode-button b {
+  color: #dcebd3;
+  font-size: calc(9.5px * var(--font-scale));
+}
+
+.window-mode-button small {
+  color: #728768;
+  font-size: calc(7.5px * var(--font-scale));
+  line-height: 1.25;
+}
+
+.window-mode-button:hover {
+  border-color: rgba(231, 201, 132, 0.4);
+  background: rgba(18, 38, 23, 0.7);
+  transform: translateY(-1px);
+}
+
+.window-mode-button.is-active {
+  border-color: rgba(236, 202, 128, 0.58);
+  background:
+    linear-gradient(180deg, rgba(62, 92, 48, 0.5), rgba(16, 38, 22, 0.7));
+  box-shadow:
+    inset 0 1px rgba(255, 255, 255, 0.05),
+    0 0 14px rgba(229, 194, 118, 0.07);
+}
+
+.window-mode-button.is-active b {
+  color: #ffefc7;
+}
+
+.window-mode-button.is-active small {
+  color: #b8cba7;
+}
+
+.window-mode-button:active {
+  transform: translateY(1px);
+}
+
+/* 无边框模式：去掉浏览器/系统可能留下的边缘视觉噪声 */
+body[data-window-mode="borderless"] .game-screen,
+body[data-window-mode="fullscreen"] .game-screen {
+  border-radius: 0;
+}
+
+body[data-window-mode="borderless"] .screen,
+body[data-window-mode="fullscreen"] .screen {
+  border-radius: 0;
+}
+
+/* 拖动区域不阻断按钮 */
+[data-window-drag] {
+  user-select: none;
+}
+
+[data-window-drag] button,
+[data-window-drag] a,
+[data-window-drag] input {
+  -webkit-user-drag: none;
+}
+
+@media (max-width: 900px), (orientation: landscape) and (max-height: 680px) and (max-width: 1400px) {
+  .window-mode-options {
+    grid-template-columns: 1fr;
+  }
+
+  .window-mode-button {
+    min-height: 38px;
+    flex-direction: row;
+    align-items: baseline;
+    gap: 6px;
+  }
+}

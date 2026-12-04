@@ -1,0 +1,29 @@
+﻿# 依赖与本地环境
+node_modules/
+.jiangding-data/
+.DS_Store
+Thumbs.db
+*.log
+
+# 测试产物（截图可重新生成）
+test/shots/
+test/edge-profile-*/
+test/bili-frames*/
+
+# 构建产物与安装包（可由 build 脚本重新生成）
+release/
+installer/package/
+installer/nodejs/
+desktop/bin/
+android/sdk/
+android/sdk-download/
+android/build/
+android/build-standalone/
+android/app/build/
+android/app/src/main/jniLibs/
+android/.gradle/
+*.idsig
+
+# 临时抓帧/探针脚本
+probe-*.mjs
+capture-*.mjs

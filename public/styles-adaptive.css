@@ -1,0 +1,47 @@
+/* ==========================================================================
+   僵顶之战 · 动态窗口适配
+   JS 会写入 body[data-layout] 与 --topbar-h/--dock-h/--compact-chrome。
+   这里只处理超宽屏的布局站点，其他断点由 styles-mobile.css 自动接管。
+   ========================================================================== */
+
+@media (min-width: 2200px) {
+  .game-screen .game-topbar {
+    padding-inline: 36px;
+  }
+
+  .game-screen .game-layout {
+    max-width: 2080px !important;
+    grid-template-columns: minmax(280px, 320px) minmax(0, 1fr) minmax(300px, 350px) !important;
+    gap: 18px;
+  }
+
+  .game-screen .bottom-dock {
+    grid-template-columns: 310px minmax(0, 1fr) 220px;
+    gap: 14px;
+    padding-inline: 36px;
+  }
+
+  .game-screen .dock-play {
+    max-width: none;
+  }
+
+  .game-screen .shop-shell {
+    max-width: 1400px;
+  }
+
+  .game-screen .left-rail,
+  .game-screen .right-rail {
+    min-height: 0;
+  }
+}
+
+/* 窗口跨越断点时，让棋盘尺寸在下一帧稳定落位，不对布局属性做过渡。 */
+body.is-fluid-layout .game-screen .board {
+  transition: width 0.18s var(--ease-silk);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.is-fluid-layout .game-screen .board {
+    transition: none;
+  }
+}

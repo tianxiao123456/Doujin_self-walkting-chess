@@ -1,0 +1,637 @@
+/* ============================================================
+   对局内布局层（参考《金铲铲之战》/ TFT 客户端按键排布）
+   · 顶部：品牌 | 中央[阶段胶囊 + 8 人头像条 + 阶段进度] 下方倒计时 | 右侧操作
+   · 左侧：装备栏贴左上竖排（Q/W 键位徽标）+ 等级徽章，羁绊/播报在右侧
+   · 底部：左列 等级经验 → 购买经验(E)/刷新(R)/自动布阵(A) 竖排 → 徽章 → 出售；
+           阳光金币座浮于 dock 顶部中央；中间 备战席 + 商店；右侧 准备
+   · 仅调整排布与按键位置，动画保持上一轮设置
+   ============================================================ */
+
+@media (min-width: 1001px) {
+
+  /* ——— 顶部 ——— */
+  body[data-screen='game'] .game-screen .game-topbar {
+    display: grid !important;
+    grid-template-columns: minmax(140px, 190px) minmax(0, 1fr) auto !important;
+    align-items: center !important;
+    gap: 12px !important;
+    min-height: clamp(78px, 9.2vh, 96px) !important;
+    padding: 6px 16px !important;
+  }
+
+  body[data-screen='game'] .game-screen .topbar-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  body[data-screen='game'] .game-screen .top-player-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  body[data-screen='game'] .game-screen .stage-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 10px;
+    border-radius: 9px;
+    background: linear-gradient(180deg, rgba(30, 46, 34, 0.97), rgba(12, 20, 15, 0.99)), #0c140f;
+    border: 1px solid rgba(224, 200, 140, 0.55);
+    box-shadow: inset 0 1px 0 rgba(255, 236, 180, 0.16);
+    flex: 0 0 auto;
+  }
+
+  body[data-screen='game'] .game-screen .stage-pill b {
+    font-family: var(--display, inherit);
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--gold);
+    letter-spacing: 0.02em;
+  }
+
+  body[data-screen='game'] .game-screen .stage-pill em {
+    font-style: normal;
+    font-size: 10px;
+    color: var(--ink-soft);
+  }
+
+  body[data-screen='game'] .game-screen .stage-pill.is-pve {
+    border-color: rgba(255, 170, 120, 0.6);
+  }
+
+  body[data-screen='game'] .game-screen .top-player-strip {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  body[data-screen='game'] .game-screen .strip-player {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 27px;
+    height: 27px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: rgba(10, 17, 12, 0.85);
+    border: 1px solid rgba(224, 200, 140, 0.4);
+    transition: transform 0.16s ease, border-color 0.16s ease;
+  }
+
+  body[data-screen='game'] .game-screen .strip-player:hover {
+    transform: translateY(-2px);
+    border-color: rgba(255, 216, 120, 0.8);
+  }
+
+  body[data-screen='game'] .game-screen .strip-player .avatar-frame,
+  body[data-screen='game'] .game-screen .strip-player svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  body[data-screen='game'] .game-screen .strip-player.is-self {
+    border-color: var(--gold);
+    box-shadow: 0 0 10px rgba(255, 211, 92, 0.4);
+  }
+
+  body[data-screen='game'] .game-screen .strip-player.is-winner {
+    border-color: #ffd35c;
+  }
+
+  body[data-screen='game'] .game-screen .strip-player.is-out {
+    filter: grayscale(0.9) brightness(0.65);
+  }
+
+  body[data-screen='game'] .game-screen .strip-player .strip-x {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-style: normal;
+    font-size: 16px;
+    font-weight: 900;
+    color: #ff7a6a;
+    text-shadow: 0 0 6px rgba(0, 0, 0, 0.9);
+    background: rgba(5, 10, 7, 0.42);
+  }
+
+  body[data-screen='game'] .game-screen .stage-track {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    flex: 0 0 auto;
+  }
+
+  body[data-screen='game'] .game-screen .match-clock {
+    position: static !important;
+    inset: auto !important;
+    width: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-width: 0 !important;
+    padding: 4px 16px 5px !important;
+    border-radius: 12px !important;
+  }
+
+  body[data-screen='game'] .game-screen .match-clock .clock-progress {
+    position: static !important;
+    width: 120px !important;
+    height: 8px !important;
+    flex: 0 0 120px !important;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  body[data-screen='game'] .game-screen .match-clock .clock-progress i {
+    height: 100% !important;
+    border-radius: 999px;
+  }
+
+  body[data-screen='game'] .game-screen .match-clock .clock-phase {
+    font-size: 10px;
+    white-space: nowrap;
+  }
+
+  body[data-screen='game'] .game-screen .match-clock .clock-time {
+    font-size: clamp(20px, 1.9vw, 25px) !important;
+    line-height: 1;
+  }
+
+  body[data-screen='game'] .game-screen .match-clock .clock-progress {
+    width: 120px;
+    flex: 0 1 120px;
+  }
+
+  body[data-screen='game'] .game-screen .match-clock .clock-note {
+    display: none;
+  }
+
+  body[data-screen='game'] .game-screen .topbar-left {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+  }
+
+  body[data-screen='game'] .game-screen .game-brand small {
+    display: none;
+  }
+
+  /* ——— 左侧：装备栏贴左上竖排 + 等级徽章 ——— */
+  body[data-screen='game'] .game-layout .left-rail {
+    display: flex !important;
+    flex-direction: row !important;
+    gap: 8px !important;
+    min-height: 0;
+    padding: 2px 0 2px 2px !important;
+  }
+
+  body[data-screen='game'] .game-screen .edge-item-rail {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 0 0 66px;
+    width: 66px;
+    min-height: 0;
+  }
+
+  body[data-screen='game'] .game-screen .edge-item-rail .item-shelf {
+    flex: 1 1 auto;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 4px;
+    padding: 6px 4px;
+    border-radius: 10px;
+    background: linear-gradient(180deg, rgba(24, 38, 28, 0.95), rgba(10, 17, 12, 0.98)), #0a110c;
+    border: 1px solid rgba(224, 200, 140, 0.4);
+    box-shadow: inset 0 1px 0 rgba(255, 236, 180, 0.12), 0 6px 16px rgba(0, 0, 0, 0.35);
+    min-height: 0;
+  }
+
+  body[data-screen='game'] .game-screen .edge-item-rail .item-shelf-label {
+    display: none !important;
+  }
+
+  body[data-screen='game'] .game-screen .edge-item-rail .item-shelf-list {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+    align-content: start;
+    overflow-y: auto;
+    scrollbar-width: none;
+    min-height: 0;
+  }
+
+  body[data-screen='game'] .game-screen .edge-item-rail .item-shelf-chip {
+    position: relative;
+    width: 100% !important;
+    height: 34px !important;
+    min-width: 0 !important;
+    border-radius: 8px;
+  }
+
+  body[data-screen='game'] .game-screen .edge-item-rail .item-shelf-chip .shelf-keycap {
+    position: absolute;
+    top: 1px;
+    right: 2px;
+    padding: 0 3px;
+    border-radius: 3px;
+    font-size: 8px;
+    line-height: 1.4;
+    color: var(--gold-soft);
+    background: rgba(255, 211, 92, 0.18);
+    border: 1px solid rgba(255, 211, 92, 0.35);
+  }
+
+  body[data-screen='game'] .game-screen .edge-item-rail .item-shelf-empty {
+    grid-column: 1 / -1;
+    font-size: 9px;
+    text-align: center;
+  }
+
+  body[data-screen='game'] .game-screen .edge-level-badge {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    padding: 5px 2px;
+    border-radius: 9px;
+    background: linear-gradient(180deg, rgba(30, 46, 34, 0.97), rgba(12, 20, 15, 0.99)), #0c140f;
+    border: 1px solid rgba(224, 200, 140, 0.55);
+    box-shadow: inset 0 1px 0 rgba(255, 236, 180, 0.14);
+    color: var(--ink-soft);
+    font-size: 9px;
+    line-height: 1.2;
+  }
+
+  body[data-screen='game'] .game-screen .edge-level-badge b {
+    font-size: 16px;
+    color: var(--gold);
+  }
+
+  body[data-screen='game'] .game-screen .edge-key-hints {
+    text-align: center;
+    font-size: 9px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  body[data-screen='game'] .game-screen .edge-key-hints kbd,
+  body[data-screen='game'] .game-screen .btn-key {
+    display: inline-block;
+    min-width: 14px;
+    padding: 0 3px;
+    border-radius: 3px;
+    font-size: 9px;
+    line-height: 1.4;
+    color: var(--gold-soft);
+    background: rgba(255, 211, 92, 0.14);
+    border: 1px solid rgba(255, 211, 92, 0.34);
+  }
+
+  body[data-screen='game'] .game-screen .left-rail-panels {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  body[data-screen='game'] .game-screen .left-rail-panels .traits-panel {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  body[data-screen='game'] .game-layout .left-rail {
+    overflow: hidden !important;
+  }
+
+  body[data-screen='game'] .game-screen .left-rail-panels {
+    overflow: hidden;
+  }
+
+  body[data-screen='game'] .game-screen .left-rail-panels .log-panel {
+    display: none !important;
+  }
+
+  /* 桌面隐藏 dock 内重复的装备栏（装备在左上竖排） */
+  body[data-screen='game'] .game-screen .bottom-dock .dock-item-shelf {
+    display: none !important;
+  }
+
+  /* ——— 底部：左列竖排按键 + 中央金币座 ——— */
+  body[data-screen='game'] .game-screen .bottom-dock {
+    position: relative !important;
+  }
+
+  body[data-screen='game'] .game-screen .bottom-dock > .dock-command {
+    position: static !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+    min-height: 0;
+  }
+
+  body[data-screen='game'] .game-screen .bottom-dock > .dock-command .dock-econ {
+    position: absolute !important;
+    left: 50% !important;
+    right: auto !important;
+    top: -16px !important;
+    bottom: auto !important;
+    transform: translateX(-50%) !important;
+    margin: 0 !important;
+    z-index: 8;
+    padding: 0 !important;
+    width: auto !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-command .dock-econ .sun-bank {
+    padding: 5px 18px 5px 10px !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-command .level-bank {
+    flex: 0 0 auto;
+    margin-top: 2px;
+  }
+
+  body[data-screen='game'] .game-screen .bottom-dock > .dock-command .dock-actions {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 5px !important;
+    width: 100%;
+    flex: 0 0 auto;
+  }
+
+  body[data-screen='game'] .game-screen .bottom-dock > .dock-command .dock-actions .button.utility {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 6px;
+    width: 100%;
+    min-height: 32px !important;
+    padding: 4px 10px !important;
+    text-align: left;
+  }
+
+  body[data-screen='game'] .game-screen .bottom-dock > .dock-command .dock-actions .button .sun-mini {
+    margin-left: auto;
+  }
+
+  body[data-screen='game'] .game-screen .bottom-dock > .dock-command .dock-actions .button .btn-key {
+    margin-left: auto;
+  }
+
+  body[data-screen='game'] .game-screen .bottom-dock > .dock-command .dock-actions .button .btn-key + .sun-mini {
+    margin-left: 2px;
+  }
+
+  body[data-screen='game'] .game-screen .dock-command .dock-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: auto;
+    flex: 0 0 auto;
+  }
+
+  body[data-screen='game'] .game-screen .dock-command .dock-badges > * {
+    font-size: 10px;
+  }
+
+  body[data-screen='game'] .game-screen .dock-command .sell-zone {
+    flex: 0 0 auto;
+    min-height: 30px;
+    padding: 4px 8px !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-command .sell-zone small {
+    display: none;
+  }
+
+  /* 顶部金币座压住 dock 与棋盘的下沿，与参考图一致 */
+  body[data-screen='game'] .game-screen .dock-play {
+    min-height: 0;
+  }
+}
+
+/* ——— 手机横屏：同样的按键排布，压缩尺寸 ——— */
+@media (orientation: landscape) and (max-height: 680px) and (max-width: 1400px) {
+
+  body[data-screen='game'] .game-screen {
+    --topbar-h: 56px;
+  }
+
+  body[data-screen='game'] .game-screen .game-topbar {
+    display: flex !important;
+    align-items: center !important;
+    height: var(--topbar-h) !important;
+    min-height: var(--topbar-h) !important;
+    max-height: var(--topbar-h) !important;
+    padding: 2px 8px !important;
+    gap: 8px !important;
+  }
+
+  body[data-screen='game'] .game-screen .game-topbar .topbar-left {
+    flex: 0 0 auto;
+  }
+
+  body[data-screen='game'] .game-screen .game-topbar .game-top-actions {
+    flex: 0 0 auto;
+  }
+
+  body[data-screen='game'] .game-screen .topbar-center {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: center;
+    gap: 6px;
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 100%;
+  }
+
+  body[data-screen='game'] .game-screen .top-player-row {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    flex: 0 1 auto;
+    overflow: hidden;
+  }
+
+  body[data-screen='game'] .game-screen .top-player-row .stage-track {
+    display: none !important;
+  }
+
+  body[data-screen='game'] .game-screen .stage-pill {
+    padding: 1px 6px;
+    gap: 4px;
+  }
+
+  body[data-screen='game'] .game-screen .stage-pill b {
+    font-size: 13px;
+  }
+
+  body[data-screen='game'] .game-screen .stage-pill em {
+    display: none;
+  }
+
+  body[data-screen='game'] .game-screen .strip-player {
+    width: 18px;
+    height: 18px;
+  }
+
+  body[data-screen='game'] .game-screen .strip-player .strip-x {
+    font-size: 11px;
+  }
+
+  body[data-screen='game'] .game-screen .stage-track {
+    display: flex;
+    gap: 1px;
+    transform: scale(0.78);
+    transform-origin: left center;
+  }
+
+  body[data-screen='game'] .game-screen .match-clock {
+    position: static !important;
+    inset: auto !important;
+    width: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center;
+    gap: 6px;
+    padding: 1px 8px !important;
+    min-width: 0 !important;
+    border-radius: 8px !important;
+  }
+
+  body[data-screen='game'] .game-screen .match-clock .clock-phase {
+    display: none;
+  }
+
+  body[data-screen='game'] .game-screen .match-clock .clock-time {
+    font-size: 15px !important;
+  }
+
+  body[data-screen='game'] .game-screen .match-clock .clock-progress {
+    width: 64px;
+    flex: 0 1 64px;
+  }
+
+  body[data-screen='game'] .game-screen .match-clock .clock-note {
+    display: none;
+  }
+
+  /* 左侧：竖排装备栏压缩 */
+  body[data-screen='game'] .game-layout .left-rail {
+    display: flex !important;
+    flex-direction: row !important;
+    gap: 3px !important;
+    padding: 0 2px 0 0 !important;
+  }
+
+  /* 手机屏幕太窄：装备栏保留在 dock 备战席左侧，左栏维持羁绊 */
+  body[data-screen='game'] .game-screen .edge-item-rail {
+    display: none !important;
+  }
+
+  body[data-screen='game'] .game-screen .left-rail-panels {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  body[data-screen='game'] .game-screen .left-rail-panels .traits-panel {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  body[data-screen='game'] .game-screen .bottom-dock .dock-item-shelf {
+    display: block !important;
+  }
+
+  /* 底部：移动端 dock 已按 指令列/商店/准备 三列排布，这里只补竖排按钮与金币座 */
+  body[data-screen='game'] .game-screen .dock-command .dock-econ {
+    position: static !important;
+    transform: none !important;
+    margin: 0 !important;
+  }
+
+  body[data-screen='game'] .game-screen .bottom-dock > .dock-command .dock-actions {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+    gap: 3px;
+  }
+
+  body[data-screen='game'] .game-screen .bottom-dock > .dock-command .dock-actions .button {
+    min-height: 26px !important;
+    padding: 2px 4px !important;
+    font-size: 7px !important;
+    justify-content: center;
+  }
+
+  body[data-screen='game'] .game-screen .bottom-dock > .dock-command .dock-actions .button:first-child {
+    grid-column: 1 / -1;
+  }
+
+  body[data-screen='game'] .game-screen .bottom-dock > .dock-command .dock-actions .btn-key {
+    display: none;
+  }
+
+  body[data-screen='game'] .game-screen .dock-command .level-bank {
+    margin-top: 0 !important;
+    height: 15px;
+    overflow: hidden;
+  }
+
+  body[data-screen='game'] .game-screen .dock-command .dock-econ {
+    height: 30px;
+    display: flex;
+    align-items: center;
+  }
+
+  body[data-screen='game'] .game-screen .dock-command .sun-bank {
+    height: 28px !important;
+    padding: 0 8px 0 4px !important;
+    gap: 2px !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-command .sun-bank .sun-orb {
+    width: 18px !important;
+    height: 18px !important;
+  }
+
+  body[data-screen='game'] .game-screen .dock-command .sun-bank b {
+    font-size: 14px !important;
+    line-height: 1;
+  }
+
+  body[data-screen='game'] .game-screen .dock-command .sun-bank span,
+  body[data-screen='game'] .game-screen .dock-command .sun-bank em {
+    display: none;
+  }
+
+  body[data-screen='game'] .game-screen .dock-command {
+    gap: 3px !important;
+    padding: 4px !important;
+  }
+}

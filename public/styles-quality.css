@@ -1,0 +1,375 @@
+/* ==========================================================================
+   僵顶之战 · 画质与动效三档 (styles-quality.css)
+   --------------------------------------------------------------------------
+   body[data-motion-quality] 三档：
+     performance 性能  —— 弈子压平为 2D 贴图：关闭 3D 透视 / 毛玻璃 / 环境粒子，
+                          保留点击、拖拽、战斗等交互与战斗关键帧。
+     standard    标准  —— 默认档，不做任何覆盖，维持 styles-3d 的 3D 弈子。
+     ultra       高画质 —— 3D 基础上：抗锯齿（亚像素边缘柔化 + 高质量采样），
+                          按棋盘主题叠加材质贴图，边框增加金属拉丝。
+   本层链接在 styles-art.css 之后、styles-desktop.css 之前；
+   手机 / Android 断点仍由更后的层收口。
+   ========================================================================== */
+
+/* ==========================================================================
+   0-a. 渲染稳定性：挂载动画仅在真实切屏时播放
+   --------------------------------------------------------------------------
+   快照驱动的 renderGame 会整屏重挂 DOM。若不收口，区域入场（art-rise）、
+   商店发牌（shop-card-3d-in / v2-shop-in）、详情滑入、棋盘反光、
+   准备键呼吸等会在每次数据同步时重播 = 闪屏。
+   约定：setApp 给 .screen 盖章 data-enter（真实切屏=1，快照刷新=0）；
+   本规则在不属于入场帧的渲染里直接禁用上述挂载动画。
+   条件动画（value-pop / xp-gain / 羁绊点亮 / 战斗打击）不经过这些
+   选择器，完全不受影响。
+   ========================================================================== */
+
+body[data-screen] .screen:not([data-enter="1"]) :is(
+    .traits-panel,
+    .side-item-rack,
+    .log-panel,
+    .global-standings,
+    .board-shell,
+    .bottom-dock,
+    .shop-card,
+    .shop-empty,
+    .unit-inspector,
+    .board-shine,
+    .battle-screen,
+    .title-screen,
+    .mode-card
+  ) {
+  animation-name: none !important;
+}
+
+/* 准备键呼吸是无限循环动画，节点重建会重启发光相位（可见跳变），
+   数据刷新帧里同样静音；入场帧仍正常播放。 */
+body[data-screen] .screen:not([data-enter="1"]) .dock-ready .ready-button {
+  animation-name: none !important;
+}
+
+/* ————————————————————————— 0. 令牌与通用材质 ————————————————————————— */
+
+body[data-motion-quality="ultra"] {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+
+  /* 细颗粒噪声（SVG feTurbulence，内联零依赖） */
+  --q-noise: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='140' height='140' filter='url(%23n)' opacity='0.28'/></svg>");
+
+  /* 金属拉丝（水平 / 垂直微线）与斜向掠光 */
+  --q-brush-h: repeating-linear-gradient(90deg, rgba(255, 246, 222, 0.05) 0 1px, transparent 1px 3px);
+  --q-brush-v: repeating-linear-gradient(0deg, rgba(255, 246, 222, 0.042) 0 1px, transparent 1px 3px);
+  --q-sheen: linear-gradient(105deg, transparent 40%, rgba(255, 246, 222, 0.055) 50%, transparent 60%);
+}
+
+/* 设置面板：三档按钮的档位色（复用窗口模式分段控件样式） */
+.motion-quality-setting .window-mode-button[data-motion-quality="performance"].is-active {
+  border-color: rgba(150, 190, 255, 0.42);
+  background: linear-gradient(180deg, rgba(38, 62, 84, 0.45), rgba(12, 24, 32, 0.7));
+}
+
+.motion-quality-setting .window-mode-button[data-motion-quality="performance"].is-active b {
+  color: #cfe4ff;
+}
+
+.motion-quality-setting .window-mode-button[data-motion-quality="ultra"].is-active {
+  border-color: rgba(244, 197, 120, 0.55);
+  background: linear-gradient(180deg, rgba(96, 74, 36, 0.5), rgba(30, 24, 14, 0.72));
+  box-shadow:
+    inset 0 1px rgba(255, 246, 222, 0.08),
+    0 0 16px rgba(244, 215, 138, 0.16);
+}
+
+.motion-quality-setting .window-mode-button[data-motion-quality="ultra"].is-active b {
+  color: #ffe9a8;
+}
+
+/* ————————————————————————— 1. 性能档：2D 贴图 ————————————————————————— */
+
+/* 1.1 关闭 3D 空间 */
+body[data-motion-quality="performance"] :is(.board, .bench, .shop-row, .inspector-art, .battle-unit-layer) {
+  perspective: none;
+}
+
+body[data-motion-quality="performance"] :is(.board-cell, .bench-slot, .shop-card, .inspector-art, .unit-token, .shop-art, .battle-unit) {
+  transform-style: flat;
+}
+
+/* 1.2 弈子压平为 2D（保留拖拽/悬停/选中的 2D 反馈） */
+body[data-motion-quality="performance"] .unit-token {
+  --token-lift: 0px;
+  transform: none !important;
+  filter: none;
+}
+
+body[data-motion-quality="performance"] .unit-token:hover:not(.is-dragging) {
+  transform: translateY(-3px) !important;
+  filter: brightness(1.06) drop-shadow(0 6px 8px rgba(0, 0, 0, 0.35));
+}
+
+body[data-motion-quality="performance"] .unit-token.is-selected {
+  transform: translateY(-4px) !important;
+  filter: brightness(1.08) drop-shadow(0 0 10px rgba(167, 244, 94, 0.2));
+}
+
+body[data-motion-quality="performance"] .unit-token.is-dragging {
+  transform: scale(0.94) !important;
+  opacity: 0.6;
+}
+
+/* 1.3 立体件（-cost / 星级 / 装备 / 商店与详情立绘）随压平归零 */
+body[data-motion-quality="performance"] :is(.token-art .unit-art, .unit-cost, .token-stars, .token-items, .shop-art, .inspector-art .unit-art) {
+  transform: none !important;
+}
+
+/* 1.4 战场特殊处理：不用 !important，避免覆盖 battle.js 的内联位移与受击关键帧 */
+body[data-motion-quality="performance"] .battle-unit-art {
+  transform: none;
+}
+
+body[data-motion-quality="performance"] .unit-token::before {
+  animation: none !important;
+  transition: none !important;
+  filter: none !important;
+  opacity: 0.32;
+}
+
+/* 1.5 毛玻璃与重阴影收敛 */
+body[data-motion-quality="performance"] :is(.game-topbar, .bottom-dock, .match-clock, .traits-panel, .side-item-rack, .log-panel, .global-standings, .shop-shell, .dock-ready, .board-frame) {
+  backdrop-filter: none !important;
+}
+
+body[data-motion-quality="performance"] :is(.traits-panel, .side-item-rack, .log-panel, .global-standings, .shop-shell, .dock-ready, .match-clock) {
+  box-shadow: inset 0 1px 0 rgba(255, 244, 214, 0.04) !important;
+}
+
+body[data-motion-quality="performance"] .board-frame {
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.3) !important;
+}
+
+body[data-motion-quality="performance"] .shop-card {
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2) !important;
+}
+
+body[data-motion-quality="performance"] .shop-card:hover:not(.is-disabled):not(.is-poor) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.26) !important;
+}
+
+body[data-motion-quality="performance"] .shop-card:hover:not(.is-disabled) .shop-card-glow {
+  opacity: 0.7;
+}
+
+/* 1.6 环境粒子与常驻动画关闭 */
+body[data-motion-quality="performance"] :is(.game-bg-dust, .game-fireflies) {
+  display: none !important;
+}
+
+body[data-motion-quality="performance"] :is(.game-bg-aurora, .game-bg-mist, .game-bg-glow, .game-bg-vines) {
+  animation: none !important;
+}
+
+body[data-motion-quality="performance"] .game-bg-aurora {
+  opacity: 0.5;
+}
+
+body[data-motion-quality="performance"] :is(.traits-panel, .side-item-rack, .log-panel, .global-standings, .board-shell, .bottom-dock) {
+  animation: none !important;
+}
+
+body[data-motion-quality="performance"] :is(.ready-button.ready-on, .clock-live, .sun-bank b.value-pop, .level-bank b.value-pop) {
+  animation: none !important;
+}
+
+/* ————————————————————————— 2. 高画质：抗锯齿 ————————————————————————— */
+
+/* 亚像素边缘柔化 + 高质量采样，视觉上等效抗锯齿 */
+body[data-motion-quality="ultra"] :is(.unit-token, .token-art .unit-art, .shop-art, .battle-unit-art) {
+  image-rendering: high-quality;
+}
+
+body[data-motion-quality="ultra"] .unit-token {
+  filter:
+    drop-shadow(0 0 0.5px rgba(255, 255, 255, 0.1))
+    drop-shadow(0 4px 10px rgba(0, 0, 0, 0.38));
+}
+
+body[data-motion-quality="ultra"] .unit-token:hover:not(.is-dragging),
+body[data-motion-quality="ultra"] .unit-token.is-selected {
+  filter:
+    drop-shadow(0 0 0.6px rgba(255, 255, 255, 0.14))
+    drop-shadow(0 14px 22px rgba(0, 0, 0, 0.46))
+    drop-shadow(0 0 16px rgba(167, 244, 94, 0.18));
+}
+
+body[data-motion-quality="ultra"] .token-art .unit-art {
+  filter:
+    drop-shadow(0 10px 14px rgba(0, 0, 0, 0.45))
+    drop-shadow(0 1px 1px rgba(255, 255, 255, 0.06))
+    drop-shadow(0 0 0.5px rgba(255, 255, 255, 0.12));
+}
+
+/* ————————————————————————— 3. 高画质：棋盘主题材质 ————————————————————————— */
+
+/* 经典草坪：修剪条纹 + 顶部晨光 + 草纤维 */
+body[data-motion-quality="ultra"][data-board-theme="lawn"] .game-screen .board {
+  background-image:
+    var(--q-noise),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.05) 0 2px, transparent 2px 25%),
+    radial-gradient(ellipse 120% 60% at 50% -10%, rgba(255, 255, 255, 0.1), transparent 55%),
+    repeating-linear-gradient(90deg, transparent 0 calc(100% / 7 - 1px), rgba(191, 236, 142, 0.055) calc(100% / 7 - 1px) calc(100% / 7)),
+    repeating-linear-gradient(0deg, transparent 0 calc(100% / 8 - 1px), rgba(198, 240, 151, 0.04) calc(100% / 8 - 1px) calc(100% / 8)),
+    radial-gradient(ellipse at 50% 25%, rgba(69, 121, 63, 0.17), transparent 52%),
+    linear-gradient(180deg, #1c3b26 0%, #264b2b 49.8%, #396334 50.2%, #2b532b 100%);
+}
+
+/* 月夜草坪：月光斜照 + 冷釉面 */
+body[data-motion-quality="ultra"][data-board-theme="night"] .game-screen .board {
+  background-image:
+    var(--q-noise),
+    linear-gradient(100deg, transparent 30%, rgba(190, 225, 255, 0.07) 46%, transparent 60%),
+    radial-gradient(ellipse 90% 50% at 50% 0%, rgba(160, 210, 255, 0.08), transparent 60%),
+    repeating-linear-gradient(90deg, transparent 0 calc(100% / 7 - 1px), rgba(134, 208, 188, 0.05) calc(100% / 7 - 1px) calc(100% / 7)),
+    repeating-linear-gradient(0deg, transparent 0 calc(100% / 8 - 1px), rgba(139, 207, 192, 0.04) calc(100% / 8 - 1px) calc(100% / 8)),
+    radial-gradient(ellipse at 50% 22%, rgba(55, 122, 109, 0.19), transparent 55%),
+    linear-gradient(180deg, #102d2f 0%, #173b37 49.8%, #235143 50.2%, #173b31 100%);
+}
+
+/* 冰霜庭院：晶面折光 + 斜向霜纹 */
+body[data-motion-quality="ultra"][data-board-theme="frost"] .game-screen .board {
+  background-image:
+    var(--q-noise),
+    conic-gradient(from 210deg at 30% 20%, rgba(255, 255, 255, 0.05) 0 40deg, transparent 40deg 90deg, rgba(255, 255, 255, 0.035) 90deg 140deg, transparent 140deg),
+    repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.035) 0 2px, transparent 2px 26px),
+    repeating-linear-gradient(90deg, transparent 0 calc(100% / 7 - 1px), rgba(221, 250, 255, 0.07) calc(100% / 7 - 1px) calc(100% / 7)),
+    repeating-linear-gradient(0deg, transparent 0 calc(100% / 8 - 1px), rgba(218, 249, 255, 0.055) calc(100% / 8 - 1px) calc(100% / 8)),
+    radial-gradient(ellipse at 50% 24%, rgba(199, 248, 255, 0.13), transparent 54%),
+    linear-gradient(180deg, #376c7c 0%, #427e8a 49.8%, #5a97a0 50.2%, #3b727c 100%);
+}
+
+/* 暮色墓园：石板横缝 + 紫雾顶光 */
+body[data-motion-quality="ultra"][data-board-theme="graveyard"] .game-screen .board {
+  background-image:
+    var(--q-noise),
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.1) 0 1px, transparent 1px 25%),
+    radial-gradient(ellipse 70% 40% at 50% 0%, rgba(190, 150, 255, 0.08), transparent 60%),
+    repeating-linear-gradient(90deg, transparent 0 calc(100% / 7 - 1px), rgba(211, 181, 245, 0.055) calc(100% / 7 - 1px) calc(100% / 7)),
+    repeating-linear-gradient(0deg, transparent 0 calc(100% / 8 - 1px), rgba(211, 181, 245, 0.045) calc(100% / 8 - 1px) calc(100% / 8)),
+    radial-gradient(ellipse at 50% 22%, rgba(126, 82, 174, 0.2), transparent 55%),
+    linear-gradient(180deg, #2d1e3d 0%, #3a2749 49.8%, #4a315a 50.2%, #2b1d39 100%);
+}
+
+/* 落日草坪：金色余晖斜照 + 暖边光晕 */
+body[data-motion-quality="ultra"][data-board-theme="sunset"] .game-screen .board {
+  background-image:
+    var(--q-noise),
+    linear-gradient(115deg, rgba(255, 205, 120, 0.1) 0%, transparent 45%),
+    radial-gradient(ellipse 120% 55% at 80% 0%, rgba(255, 190, 110, 0.1), transparent 55%),
+    repeating-linear-gradient(90deg, transparent 0 calc(100% / 7 - 1px), rgba(255, 224, 168, 0.06) calc(100% / 7 - 1px) calc(100% / 7)),
+    repeating-linear-gradient(0deg, transparent 0 calc(100% / 8 - 1px), rgba(255, 210, 144, 0.05) calc(100% / 8 - 1px) calc(100% / 8)),
+    radial-gradient(ellipse at 50% 24%, rgba(251, 181, 93, 0.16), transparent 55%),
+    linear-gradient(180deg, #3f4d26 0%, #55602c 49.8%, #7a6331 50.2%, #3a441f 100%);
+}
+
+/* 屋顶花园：金属面板接缝 + 拉丝高光 */
+body[data-motion-quality="ultra"][data-board-theme="rooftop"] .game-screen .board {
+  background-image:
+    var(--q-noise),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.09) 0 1px, transparent 1px calc(100% / 7)),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 2px 3px),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.06), transparent 18%),
+    repeating-linear-gradient(90deg, transparent 0 calc(100% / 7 - 1px), rgba(213, 255, 242, 0.06) calc(100% / 7 - 1px) calc(100% / 7)),
+    repeating-linear-gradient(0deg, transparent 0 calc(100% / 8 - 1px), rgba(213, 255, 242, 0.05) calc(100% / 8 - 1px) calc(100% / 8)),
+    radial-gradient(ellipse at 50% 24%, rgba(139, 244, 220, 0.13), transparent 55%),
+    linear-gradient(180deg, #2b6155 0%, #337566 49.8%, #3e8d77 50.2%, #24594e 100%);
+}
+
+/* ————————————————————————— 4. 高画质：金属拉丝边框 ————————————————————————— */
+
+/* 顶栏 */
+body[data-motion-quality="ultra"] .game-screen .game-topbar {
+  background-image:
+    var(--q-sheen),
+    var(--q-brush-h),
+    linear-gradient(180deg, rgba(8, 18, 12, 0.88), rgba(6, 13, 9, 0.82)),
+    linear-gradient(90deg, rgba(233, 206, 141, 0.06), transparent 30%, transparent 70%, rgba(233, 206, 141, 0.06)) !important;
+  border-bottom-color: rgba(238, 212, 150, 0.34);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 246, 222, 0.09),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+    0 10px 28px rgba(0, 0, 0, 0.42);
+}
+
+/* 底部 Dock */
+body[data-motion-quality="ultra"] .game-screen .bottom-dock {
+  background-image:
+    var(--q-brush-h),
+    linear-gradient(0deg, rgba(6, 13, 9, 0.92), rgba(8, 16, 11, 0.88)) !important;
+  border-top-color: rgba(238, 212, 150, 0.3);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 246, 222, 0.07),
+    0 -10px 30px rgba(0, 0, 0, 0.4);
+}
+
+/* 侧栏与商店玻璃面板 */
+body[data-motion-quality="ultra"] .game-screen :is(.traits-panel, .side-item-rack, .log-panel, .global-standings, .shop-shell, .dock-ready) {
+  background-image:
+    var(--q-sheen),
+    var(--q-brush-v),
+    linear-gradient(180deg, rgba(12, 24, 16, 0.68), rgba(8, 16, 11, 0.74)) !important;
+  border-color: rgba(233, 206, 141, 0.2);
+}
+
+/* 中央时钟 */
+body[data-motion-quality="ultra"] .game-screen .match-clock {
+  background-image:
+    var(--q-brush-h),
+    radial-gradient(ellipse 120% 90% at 50% 0%, rgba(244, 215, 138, 0.14), transparent 60%),
+    linear-gradient(180deg, rgba(16, 30, 21, 0.78), rgba(8, 16, 11, 0.9)) !important;
+}
+
+/* 经济胶囊 */
+body[data-motion-quality="ultra"] .game-screen .sun-bank {
+  background-image:
+    var(--q-brush-h),
+    radial-gradient(ellipse 100% 80% at 30% 0%, rgba(244, 215, 138, 0.14), transparent 55%),
+    linear-gradient(180deg, rgba(16, 30, 21, 0.8), rgba(10, 20, 14, 0.85)) !important;
+}
+
+body[data-motion-quality="ultra"] .game-screen .level-bank {
+  background-image:
+    var(--q-brush-h),
+    linear-gradient(180deg, rgba(14, 26, 18, 0.7), rgba(10, 20, 14, 0.75)) !important;
+}
+
+/* 商店卡金属底板 */
+body[data-motion-quality="ultra"] .game-screen .shop-card {
+  background-image:
+    var(--q-brush-h),
+    linear-gradient(180deg, rgba(14, 26, 18, 0.72), rgba(10, 20, 14, 0.8)) !important;
+}
+
+/* 备战席台面 */
+body[data-motion-quality="ultra"] .game-screen .bench-station {
+  background-image:
+    var(--q-brush-h),
+    linear-gradient(180deg, rgba(12, 24, 16, 0.6), rgba(8, 16, 11, 0.7)) !important;
+}
+
+/* 棋盘相框：鎏金金属边 + 铆钉提亮 */
+body[data-motion-quality="ultra"] .game-screen .board-frame {
+  border-color: rgba(238, 212, 150, 0.34);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 246, 222, 0.12),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.4),
+    inset 1px 0 0 rgba(255, 246, 222, 0.05),
+    inset -1px 0 0 rgba(255, 246, 222, 0.05),
+    0 0 0 1px rgba(0, 0, 0, 0.35),
+    0 22px 50px rgba(0, 0, 0, 0.45);
+}
+
+body[data-motion-quality="ultra"] .game-screen .board-corner {
+  box-shadow:
+    0 0 10px rgba(244, 215, 138, 0.22),
+    inset 0 0 4px rgba(255, 255, 255, 0.15);
+}

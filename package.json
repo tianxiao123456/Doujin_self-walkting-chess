@@ -1,0 +1,16 @@
+{
+  "name": "jiangding-zhizhan",
+  "version": "1.7.0",
+  "private": true,
+  "author": "天晓",
+  "description": "僵顶之战 — 植物大战僵尸主题的 3D 自走棋，支持关卡书架、五费专属羁绊、装备拆卸器、人机、局域网与 IP 联机",
+  "type": "module",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "test": "node test/engine.test.mjs && node test/campaign.test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

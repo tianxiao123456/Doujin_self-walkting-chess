@@ -1,0 +1,355 @@
+/* ==========================================================================
+   僵顶之战 · 界面微动效
+   只补充“数值变化、状态激活、开关/页签、计时紧迫”四类动效。
+   不改变布局，不使用循环滤镜或高成本阴影动画。
+   ========================================================================== */
+
+/* 金币 / 等级 / 生命变化 */
+.value-pop,
+.value-spend,
+.value-hit {
+  display: inline-block;
+  transform-origin: 50% 70%;
+  will-change: transform;
+}
+
+.value-pop {
+  animation: stat-pop 0.46s var(--ease-silk) both;
+}
+
+.value-spend {
+  animation: stat-spend 0.42s var(--ease-silk) both;
+}
+
+.value-hit {
+  color: #ffb6a2;
+  animation: stat-hit 0.52s var(--ease-silk) both;
+}
+
+/* 经验条获得经验时轻微发光 */
+.xp-track.is-gain i {
+  animation: xp-gain 0.58s var(--ease-glide) both;
+}
+
+/* 新激活羁绊 */
+.trait-row.just-activated {
+  animation: trait-activate 0.72s var(--ease-silk) both;
+}
+
+.trait-row.just-activated .trait-glyph {
+  animation: trait-glyph-pop 0.62s var(--ease-silk) both;
+}
+
+/* 准备倒计时最后 5 秒 */
+.match-clock.is-critical {
+  border-color: rgba(255, 112, 82, 0.62) !important;
+  animation: clock-critical 0.62s ease-in-out infinite !important;
+}
+
+.match-clock.is-critical .clock-time {
+  color: #ffe0d2;
+  animation: clock-number 0.62s ease-in-out infinite;
+}
+
+.match-clock.is-critical .clock-progress i {
+  background: linear-gradient(90deg, #ffbd63, #ff644d);
+  box-shadow: 0 0 10px rgba(255, 98, 74, 0.35);
+}
+
+/* 设置开关：带回弹的滑块 */
+.setting-toggle i::after {
+  transition:
+    transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+    background 0.2s ease,
+    box-shadow 0.2s ease !important;
+}
+
+.setting-toggle input:checked + i::after {
+  box-shadow:
+    0 0 9px rgba(181, 239, 134, 0.4),
+    0 1px 3px rgba(0, 0, 0, 0.22);
+}
+
+/* 图鉴页签：底部滑入的黄铜短线 */
+.codex-tabs button {
+  position: relative;
+}
+
+.codex-tabs button::after {
+  content: "";
+  position: absolute;
+  right: 22%;
+  bottom: 2px;
+  left: 22%;
+  height: 1px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, transparent, rgba(239, 208, 138, 0.8), transparent);
+  opacity: 0;
+  transform: scaleX(0.45);
+  transition: opacity 0.2s var(--ease-silk), transform 0.28s var(--ease-silk);
+}
+
+.codex-tabs button.is-active::after {
+  opacity: 0.9;
+  transform: scaleX(1);
+}
+
+/* 装备栏工具与商店锁定按钮的轻反馈 */
+.item-shelf-chip {
+  transition:
+    transform 0.16s var(--ease-silk),
+    border-color 0.18s var(--ease-silk),
+    background 0.18s var(--ease-silk),
+    box-shadow 0.18s var(--ease-silk);
+}
+
+.item-shelf-chip:hover {
+  transform: translateY(-1px) scale(1.035);
+}
+
+.shop-lock-button.is-active {
+  animation: lock-pulse 2.8s ease-in-out infinite;
+}
+
+/* 选中弈子的呼吸环 */
+.unit-token.is-selected {
+  animation: selected-breathe 2.2s ease-in-out infinite;
+}
+
+.unit-tooltip-card {
+  animation: tooltip-arrive 0.16s var(--ease-silk) both;
+}
+
+/* 鼠标用户：按钮按下时有一个短促的压缩 */
+@media (hover: hover) {
+  .button:not(:disabled):active,
+  .mode-card:active,
+  .shop-card:not(:disabled):active {
+    transform: translateY(1px) scale(0.992);
+  }
+}
+
+/* 关键帧 */
+@keyframes stat-pop {
+  0% { transform: scale(1); filter: brightness(1); }
+  34% { transform: translateY(-1px) scale(1.18); filter: brightness(1.25); }
+  68% { transform: translateY(0) scale(0.98); }
+  100% { transform: scale(1); filter: brightness(1); }
+}
+
+@keyframes stat-spend {
+  0% { transform: scale(1); color: #f6edc9; }
+  40% { transform: translateY(1px) scale(0.9); color: #e6bf86; }
+  100% { transform: scale(1); color: inherit; }
+}
+
+@keyframes stat-hit {
+  0% { transform: translateX(0) scale(1); }
+  20% { transform: translateX(-2px) scale(1.08); }
+  40% { transform: translateX(2px) scale(1.04); }
+  60% { transform: translateX(-1px) scale(1.02); }
+  100% { transform: translateX(0) scale(1); }
+}
+
+@keyframes xp-gain {
+  0% { filter: brightness(1); }
+  35% { filter: brightness(1.85) saturate(1.25); }
+  100% { filter: brightness(1); }
+}
+
+@keyframes trait-activate {
+  0% { box-shadow: inset 0 0 0 rgba(227, 202, 139, 0); background: transparent; }
+  25% {
+    box-shadow:
+      inset 2px 0 var(--trait-color, #d9bf84),
+      inset 0 0 18px color-mix(in srgb, var(--trait-color, #d9bf84) 12%, transparent);
+    background: color-mix(in srgb, var(--trait-color, #d9bf84) 10%, transparent);
+  }
+  100% { box-shadow: inset 2px 0 color-mix(in srgb, var(--trait-color, #9eb58e) 65%, transparent); background: transparent; }
+}
+
+@keyframes trait-glyph-pop {
+  0% { transform: scale(1); }
+  38% { transform: scale(1.2) rotate(-3deg); filter: brightness(1.25); }
+  100% { transform: scale(1) rotate(0); filter: brightness(1); }
+}
+
+@keyframes clock-critical {
+  0%, 100% { box-shadow: inset 0 1px rgba(255, 239, 193, 0.1), 0 0 0 rgba(255, 98, 74, 0); }
+  50% { box-shadow: inset 0 1px rgba(255, 239, 193, 0.14), 0 0 18px rgba(255, 98, 74, 0.18); }
+}
+
+@keyframes clock-number {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.045); }
+}
+
+@keyframes lock-pulse {
+  0%, 100% { box-shadow: inset 0 1px rgba(255, 255, 255, 0.04), 0 0 0 rgba(235, 200, 118, 0); }
+  50% { box-shadow: inset 0 1px rgba(255, 255, 255, 0.06), 0 0 12px rgba(235, 200, 118, 0.12); }
+}
+
+@keyframes selected-breathe {
+  0%, 100% { box-shadow: inset 0 0 0 1px rgba(193, 245, 127, 0.42), 0 0 10px rgba(148, 228, 91, 0.06); }
+  50% { box-shadow: inset 0 0 0 1px rgba(212, 255, 165, 0.62), 0 0 18px rgba(148, 228, 91, 0.12); }
+}
+
+@keyframes tooltip-arrive {
+  from { opacity: 0; transform: translateY(3px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .value-pop,
+  .value-spend,
+  .value-hit,
+  .xp-track.is-gain i,
+  .trait-row.just-activated,
+  .trait-row.just-activated .trait-glyph,
+  .match-clock.is-critical,
+  .match-clock.is-critical .clock-time,
+  .shop-lock-button.is-active,
+  .unit-token.is-selected,
+  .unit-tooltip-card {
+    animation: none !important;
+  }
+
+  .codex-tabs button::after,
+  .item-shelf-chip {
+    transition: none !important;
+  }
+}
+
+@media (max-height: 680px) and (max-width: 1400px) {
+  .trait-row.just-activated,
+  .value-pop,
+  .value-hit,
+  .value-spend,
+  .unit-token.is-selected {
+    animation-duration: 0.34s;
+  }
+
+  .match-clock.is-critical {
+    animation-duration: 0.9s !important;
+  }
+}
+
+/* ————————————————————————— 全局点击按压动画 ————————————————————————— */
+/* pointerdown 即加 .is-pressed（app.js 统一监听），下沉 + 提亮 + 回弹，
+   点击反馈先于服务器往返出现，降低操作延迟感。 */
+
+button,
+[data-action] {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button.is-pressed,
+[data-action].is-pressed {
+  transform: translateY(1px) scale(0.965);
+  animation: global-press-pop 0.26s var(--ease-silk, ease-out) both;
+}
+
+@keyframes global-press-pop {
+  0% { filter: brightness(1.16) saturate(1.08); }
+  100% { filter: brightness(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button.is-pressed,
+  [data-action].is-pressed {
+    animation: none !important;
+    transform: none !important;
+  }
+}
+
+/* ————————————————————————— 面板统一：装备架 ↔ 对手介绍卡 ————————————————————————— */
+/* 经典（暗色）主题下，左栏装备架与棋盘上方的对手介绍/预览卡使用同一套
+   暗玻璃面板令牌与文字层级；白日主题由 styles-day.css 提供对应的浅色统一。 */
+
+.game-screen .board-meta {
+  border: 1px solid rgba(233, 206, 141, 0.16);
+  border-radius: 9px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(215, 233, 167, 0.045), transparent 62%),
+    linear-gradient(180deg, rgba(17, 32, 22, 0.72), rgba(4, 13, 7, 0.78)) !important;
+}
+
+.game-screen .opponent-kicker {
+  color: #cfa85f !important;
+  letter-spacing: 0.13em;
+}
+
+.game-screen .board-opponent b {
+  color: var(--polish-ink, #eef5e4) !important;
+}
+
+.game-screen .board-meta-center {
+  color: #9db194 !important;
+}
+
+.game-screen .board-count b {
+  color: var(--polish-gold-bright, #ffe9a4) !important;
+}
+
+.game-screen .board-count span {
+  color: #9db194 !important;
+}
+/* ————————————————————————— 弈子升星动画 ————————————————————————— */
+/* 星级提升的 token 由 renderGame 注入 .star-up + 星环/升腾星标（1.5s 后移除）。
+   动画作用于 .token-art，避免覆盖外层 3D 透视变换。 */
+
+.unit-token.star-up {
+  z-index: 40;
+}
+
+.unit-token.star-up .token-art {
+  animation: star-art-pop 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes star-art-pop {
+  0% { transform: scale(1); filter: none; }
+  32% { transform: scale(1.22) translateY(-6px); filter: brightness(1.5) drop-shadow(0 0 14px rgba(255, 215, 90, 0.85)); }
+  66% { transform: scale(0.96) translateY(1px); filter: brightness(1.1); }
+  100% { transform: none; filter: none; }
+}
+
+.unit-token .star-burst {
+  position: absolute;
+  inset: -6px;
+  border-radius: 16px;
+  pointer-events: none;
+  border: 3px solid #ffd76a;
+  box-shadow:
+    0 0 18px rgba(255, 215, 106, 0.7),
+    inset 0 0 12px rgba(255, 215, 106, 0.45);
+  animation: star-burst-ring 0.8s ease-out both;
+}
+
+@keyframes star-burst-ring {
+  0% { opacity: 1; transform: scale(0.6); }
+  100% { opacity: 0; transform: scale(1.75); }
+}
+
+.unit-token .star-float {
+  position: absolute;
+  left: 50%;
+  top: -6px;
+  font-size: 16px;
+  font-weight: 800;
+  color: #ffd76a;
+  text-shadow: 0 0 10px rgba(255, 215, 106, 0.95), 0 1px 0 rgba(120, 70, 0, 0.4);
+  pointer-events: none;
+  animation: star-float-up 1.05s 0.12s ease-out both;
+}
+
+@keyframes star-float-up {
+  0% { opacity: 0; transform: translate(-50%, 8px) scale(0.4); }
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -30px) scale(1.3) rotate(18deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .unit-token.star-up .token-art { animation: none !important; }
+  .unit-token .star-burst { display: none !important; }
+  .unit-token .star-float { animation: none !important; opacity: 0.9; transform: translate(-50%, -18px); }
+}

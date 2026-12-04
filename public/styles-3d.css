@@ -1,0 +1,541 @@
+/* ==========================================================================
+   僵顶之战 · 3D 弈子与过渡动效
+   目标：让棋盘/备战席/商店/战斗中的弈子具备稳定的 3D 空间感，
+   同时保留原有点击、拖拽与战斗动画。
+   ========================================================================== */
+
+/* ————————————————————————— 1. 统一 3D 空间 ————————————————————————— */
+
+.board,
+.bench,
+.shop-row,
+.inspector-art,
+.battle-unit-layer {
+  perspective: 900px;
+  perspective-origin: 50% 45%;
+}
+
+.board-cell,
+.bench-slot,
+.shop-card,
+.inspector-art,
+.battle-unit {
+  transform-style: preserve-3d;
+}
+
+.unit-token,
+.shop-art,
+.inspector-art,
+.battle-unit-art {
+  transform-style: preserve-3d;
+}
+
+/* ————————————————————————— 2. 棋盘 / 备战席弈子 3D 化 ————————————————————————— */
+
+.unit-token {
+  --token-tilt-x: 9deg;
+  --token-tilt-y: -7deg;
+  --token-lift: 8px;
+  transform:
+    perspective(760px)
+    rotateX(var(--token-tilt-x))
+    rotateY(var(--token-tilt-y))
+    translateZ(var(--token-lift));
+  transition:
+    transform 0.28s cubic-bezier(0.2, 0.8, 0.3, 1),
+    filter 0.25s var(--ease-silk),
+    box-shadow 0.25s var(--ease-silk);
+  will-change: transform, filter;
+}
+
+/* 按列生成左右透视，形成 3D 空间感 */
+.board-cell[data-col="0"] .unit-token { --token-tilt-y: -12deg; }
+.board-cell[data-col="1"] .unit-token { --token-tilt-y: -9deg; }
+.board-cell[data-col="2"] .unit-token { --token-tilt-y: -6deg; }
+.board-cell[data-col="3"] .unit-token { --token-tilt-y: -3deg; }
+.board-cell[data-col="4"] .unit-token { --token-tilt-y: 3deg; }
+.board-cell[data-col="5"] .unit-token { --token-tilt-y: 6deg; }
+.board-cell[data-col="6"] .unit-token { --token-tilt-y: 9deg; }
+
+/* 按行生成前后透视，形成上下纵深 */
+.board-cell[data-row="0"] .unit-token,
+.board-cell[data-row="1"] .unit-token { --token-tilt-x: 12deg; }
+.board-cell[data-row="2"] .unit-token,
+.board-cell[data-row="3"] .unit-token { --token-tilt-x: 10deg; }
+.board-cell[data-row="4"] .unit-token,
+.board-cell[data-row="5"] .unit-token { --token-tilt-x: 8deg; }
+.board-cell[data-row="6"] .unit-token,
+.board-cell[data-row="7"] .unit-token { --token-tilt-x: 6deg; }
+
+.unit-token:hover:not(.is-dragging) {
+  --token-tilt-x: 5deg;
+  --token-tilt-y: -4deg;
+  --token-lift: 18px;
+  filter:
+    drop-shadow(0 12px 18px rgba(0, 0, 0, 0.42))
+    drop-shadow(0 0 14px rgba(157, 226, 98, 0.12));
+}
+
+.unit-token.is-selected {
+  --token-tilt-x: 3deg;
+  --token-tilt-y: -2deg;
+  --token-lift: 22px;
+  filter:
+    drop-shadow(0 16px 22px rgba(0, 0, 0, 0.46))
+    drop-shadow(0 0 18px rgba(167, 244, 94, 0.2));
+}
+
+.unit-token.is-dragging {
+  --token-tilt-x: 14deg;
+  --token-tilt-y: -12deg;
+  --token-lift: 4px;
+  transform:
+    perspective(760px)
+    rotateX(var(--token-tilt-x))
+    rotateY(var(--token-tilt-y))
+    translateZ(var(--token-lift))
+    scale(0.94);
+  opacity: 0.55;
+}
+
+.token-art {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  transform-style: preserve-3d;
+}
+
+.token-art .unit-art {
+  transform: translateZ(14px);
+  filter:
+    drop-shadow(0 10px 12px rgba(0, 0, 0, 0.42))
+    drop-shadow(0 2px 3px rgba(255, 255, 255, 0.05));
+  transition:
+    transform 0.25s var(--ease-silk),
+    filter 0.25s var(--ease-silk);
+}
+
+.unit-token:hover .token-art .unit-art,
+.unit-token.is-selected .token-art .unit-art {
+  transform: translateZ(22px);
+}
+
+.unit-cost,
+.token-stars,
+.token-items {
+  transform: translateZ(20px);
+}
+
+.unit-cost {
+  box-shadow:
+    0 3px 8px rgba(0, 0, 0, 0.34),
+    inset 0 1px rgba(255, 255, 255, 0.18);
+}
+
+.token-items {
+  transform: translateZ(18px);
+}
+
+/* 3D 地面阴影 */
+.token-art::after {
+  content: "";
+  position: absolute;
+  left: 16%;
+  right: 16%;
+  bottom: 3%;
+  height: 14%;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse at center,
+      rgba(0, 0, 0, 0.46) 0%,
+      rgba(0, 0, 0, 0.28) 45%,
+      transparent 72%);
+  transform: translateZ(-2px) scale(0.92);
+  pointer-events: none;
+  z-index: 1;
+  transition: transform 0.25s var(--ease-silk), opacity 0.25s var(--ease-silk);
+}
+
+.unit-token:hover .token-art::after,
+.unit-token.is-selected .token-art::after {
+  transform: translateZ(-2px) scale(1.05);
+  opacity: 0.85;
+}
+
+/* ————————————————————————— 3. 商店卡 3D 化 ————————————————————————— */
+
+.shop-card {
+  --shop-tilt-x: 6deg;
+  --shop-tilt-y: -5deg;
+  --shop-lift: 6px;
+  perspective: 780px;
+  transform:
+    rotateX(var(--shop-tilt-x))
+    rotateY(var(--shop-tilt-y))
+    translateZ(var(--shop-lift));
+  transition:
+    transform 0.28s cubic-bezier(0.2, 0.82, 0.3, 1),
+    border-color 0.22s var(--ease-silk),
+    box-shadow 0.25s var(--ease-silk),
+    filter 0.25s var(--ease-silk);
+}
+
+.shop-card:hover:not(:disabled) {
+  --shop-tilt-x: 3deg;
+  --shop-tilt-y: -2deg;
+  --shop-lift: 16px;
+  transform:
+    rotateX(var(--shop-tilt-x))
+    rotateY(var(--shop-tilt-y))
+    translateZ(var(--shop-lift))
+    scale(1.02);
+  box-shadow:
+    inset 0 1px rgba(255, 255, 255, 0.07),
+    0 18px 30px rgba(0, 0, 0, 0.42),
+    0 0 22px rgba(150, 218, 88, 0.12);
+}
+
+.shop-card.is-owned:not(.is-on-board) {
+  --shop-lift: 10px;
+}
+
+.shop-art {
+  position: relative;
+  z-index: 2;
+  transform-style: preserve-3d;
+}
+
+.shop-art .unit-art {
+  transform: translateZ(12px);
+  transition:
+    transform 0.24s var(--ease-silk),
+    filter 0.24s var(--ease-silk);
+  filter:
+    drop-shadow(0 10px 14px rgba(0, 0, 0, 0.38))
+    drop-shadow(0 2px 4px rgba(255, 255, 255, 0.04));
+}
+
+.shop-card:hover .shop-art .unit-art {
+  transform: translateZ(18px);
+}
+
+.shop-info,
+.shop-role,
+.shop-cost {
+  transform: translateZ(14px);
+}
+
+.shop-card::after {
+  content: "";
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: 6%;
+  height: 16%;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse at center,
+      rgba(0, 0, 0, 0.38) 0%,
+      rgba(0, 0, 0, 0.22) 48%,
+      transparent 72%);
+  transform: translateZ(-1px);
+  pointer-events: none;
+  z-index: 1;
+  transition: transform 0.25s var(--ease-silk), opacity 0.25s var(--ease-silk);
+}
+
+.shop-card:hover::after {
+  transform: translateZ(-1px) scale(1.04);
+  opacity: 0.8;
+}
+
+/* ————————————————————————— 4. 详情面板 3D 化 ————————————————————————— */
+
+.inspector-art {
+  position: relative;
+  perspective: 760px;
+  transform-style: preserve-3d;
+}
+
+.inspector-art .unit-art {
+  transform:
+    rotateX(6deg)
+    rotateY(-5deg)
+    translateZ(10px);
+  transition:
+    transform 0.3s var(--ease-silk),
+    filter 0.3s var(--ease-silk);
+  filter:
+    drop-shadow(0 16px 20px rgba(0, 0, 0, 0.42))
+    drop-shadow(0 2px 4px rgba(255, 255, 255, 0.05));
+}
+
+.inspector-art:hover .unit-art {
+  transform:
+    rotateX(3deg)
+    rotateY(-2deg)
+    translateZ(16px);
+}
+
+.inspector-art::after {
+  content: "";
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  bottom: 5%;
+  height: 18%;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse at center,
+      rgba(0, 0, 0, 0.42) 0%,
+      rgba(0, 0, 0, 0.24) 45%,
+      transparent 72%);
+  transform: translateZ(-1px);
+  pointer-events: none;
+}
+
+/* ————————————————————————— 5. 战斗中的 3D 弈子 ————————————————————————— */
+
+.battle-unit {
+  perspective: 720px;
+  transform-style: preserve-3d;
+}
+
+.battle-unit-art {
+  position: relative;
+  z-index: 2;
+  transform-style: preserve-3d;
+  transform:
+    rotateX(6deg)
+    rotateY(-5deg)
+    translateZ(8px);
+  transition:
+    transform 0.25s var(--ease-silk),
+    filter 0.25s var(--ease-silk);
+  filter:
+    drop-shadow(0 14px 18px rgba(0, 0, 0, 0.42))
+    drop-shadow(0 2px 4px rgba(255, 255, 255, 0.04));
+}
+
+.battle-unit:hover .battle-unit-art,
+.battle-unit.is-selected .battle-unit-art {
+  transform:
+    rotateX(3deg)
+    rotateY(-2deg)
+    translateZ(14px);
+}
+
+.battle-unit-art::after {
+  content: "";
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: 4%;
+  height: 16%;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse at center,
+      rgba(0, 0, 0, 0.4) 0%,
+      rgba(0, 0, 0, 0.24) 48%,
+      transparent 72%);
+  transform: translateZ(-2px);
+  pointer-events: none;
+  z-index: 1;
+  transition: transform 0.25s var(--ease-silk), opacity 0.25s var(--ease-silk);
+}
+
+.battle-unit:hover .battle-unit-art::after,
+.battle-unit.is-selected .battle-unit-art::after {
+  transform: translateZ(-2px) scale(1.04);
+  opacity: 0.8;
+}
+
+.battle-unit .unit-cost,
+.battle-unit .battle-unit-meta,
+.battle-unit .battle-unit-items {
+  transform: translateZ(16px);
+}
+
+.battle-unit .battle-unit-bar {
+  transform: translateZ(12px);
+}
+
+/* ————————————————————————— 6. 过渡与动画精修 ————————————————————————— */
+
+/* 页面切换：更柔和的 3D 入场 */
+body.screen-enter #app::after {
+  animation: screen-3d-sweep 0.62s cubic-bezier(0.2, 0.82, 0.3, 1);
+}
+
+body.screen-enter .screen,
+body.screen-enter .battle-screen {
+  animation: screen-3d-in 0.5s cubic-bezier(0.2, 0.82, 0.3, 1) both;
+}
+
+@keyframes screen-3d-sweep {
+  0% {
+    opacity: 0;
+    transform: translate3d(-18%, 8%, 0) rotateY(-8deg) skewX(-6deg);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(18%, -4%, 0) rotateY(6deg) skewX(4deg);
+  }
+}
+
+@keyframes screen-3d-in {
+  0% {
+    opacity: 0;
+    transform: perspective(1000px) translate3d(0, 16px, -28px) rotateX(3deg);
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1000px) translate3d(0, 0, 0) rotateX(0);
+  }
+}
+
+/* 商店发牌：3D 浮入 */
+.shop-card {
+  animation: shop-card-3d-in 0.36s cubic-bezier(0.2, 0.82, 0.3, 1) backwards;
+  animation-delay: var(--delay, 0ms);
+}
+
+@keyframes shop-card-3d-in {
+  0% {
+    opacity: 0;
+    transform:
+      perspective(760px)
+      rotateX(12deg)
+      rotateY(-10deg)
+      translateZ(-24px);
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform:
+      perspective(760px)
+      rotateX(6deg)
+      rotateY(-5deg)
+      translateZ(6px);
+  }
+}
+
+/* 弈子选中：更明显的 3D 抬升与光环 */
+.unit-token.is-selected::before {
+  content: "";
+  position: absolute;
+  inset: 1%;
+  border-radius: 10px;
+  border: 2px solid rgba(203, 255, 155, 0.78);
+  background:
+    linear-gradient(180deg, rgba(156, 232, 94, 0.12), rgba(80, 176, 46, 0.03));
+  box-shadow:
+    0 0 22px rgba(172, 255, 107, 0.3),
+    inset 0 0 16px rgba(157, 240, 96, 0.12),
+    inset 0 1px rgba(255, 255, 255, 0.08);
+  transform: translateZ(4px);
+  pointer-events: none;
+}
+
+/* 弈子拖拽：3D 倾斜 */
+.unit-token.is-dragging::before {
+  content: "";
+  position: absolute;
+  inset: 2%;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.03);
+  transform: translateZ(2px);
+  pointer-events: none;
+}
+
+/* 弈子放置：3D 落地反馈 */
+.unit-token.placed {
+  animation: unit-place-3d 0.42s cubic-bezier(0.2, 0.82, 0.3, 1);
+}
+
+@keyframes unit-place-3d {
+  0% {
+    transform:
+      perspective(760px)
+      rotateX(18deg)
+      rotateY(-14deg)
+      translateZ(32px)
+      scale(1.06);
+  }
+  45% {
+    transform:
+      perspective(760px)
+      rotateX(8deg)
+      rotateY(-6deg)
+      translateZ(12px)
+      scale(1.02);
+  }
+  100% {
+    transform:
+      perspective(760px)
+      rotateX(9deg)
+      rotateY(-7deg)
+      translateZ(8px)
+      scale(1);
+  }
+}
+
+/* ————————————————————————— 7. 3D 视差微动 ————————————————————————— */
+
+@media (hover: hover) and (pointer: fine) {
+  .board:hover .unit-token:not(.is-dragging) {
+    transform:
+      perspective(760px)
+      rotateX(calc(var(--token-tilt-x) - 1deg))
+      rotateY(calc(var(--token-tilt-y) + 1deg))
+      translateZ(calc(var(--token-lift) + 2px));
+  }
+
+  .bench:hover .unit-token:not(.is-dragging) {
+    transform:
+      perspective(760px)
+      rotateX(calc(var(--token-tilt-x) - 2deg))
+      rotateY(calc(var(--token-tilt-y) + 2deg))
+      translateZ(calc(var(--token-lift) + 3px));
+  }
+}
+
+/* ————————————————————————— 8. 无障碍 / 性能 ————————————————————————— */
+
+@media (prefers-reduced-motion: reduce) {
+  .unit-token,
+  .shop-card,
+  .inspector-art .unit-art,
+  .battle-unit-art {
+    transition: none !important;
+    animation: none !important;
+    transform: none !important;
+  }
+
+  .token-art::after,
+  .shop-card::after,
+  .battle-unit-art::after,
+  .inspector-art::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  body.screen-enter #app::after,
+  body.screen-enter .screen,
+  body.screen-enter .battle-screen {
+    animation: none !important;
+  }
+}
